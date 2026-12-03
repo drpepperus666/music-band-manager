@@ -1,11 +1,4 @@
 {% extends "base.html" %}
-{% block title %}
- {% if rehearsal %}
- Репетиция №{{ rehearsal.id }} – Bandly
- {% else %}
- Репетиция не найдена – Bandly
- {% endif %}
-{% endblock %}
 {% block content %}
  {% if rehearsal %}
  <h1>
@@ -27,12 +20,14 @@
  <strong>Статус:</strong>
  {% include "rehearsals/includes/rehearsal_status.html" %}
  </p>
+ {% if rehearsal.status == "active" %}
  <a
  href="{% url 'rehearsals:update' rehearsal.id %}"
  class="btn btn-outline-warning mt-1"
  >
  Редактировать
  </a>
+ {% endif %}
  {% else %}
  <h1 class="text-danger">
  Репетиция не найдена

@@ -1,4 +1,4 @@
-# Система организации музыкальных групп (ПР3 ООП + ПР5 Django + ПР6 шаблоны + ПР7 SQLite + ПР9 ORM + ПР10 Admin + ПР11 Forms)
+# Система организации музыкальных групп (ПР3 ООП + ПР5 Django + ПР6 шаблоны + ПР7 SQLite + ПР9 ORM + ПР10 Admin + ПР11 Forms + ПР13 CBV)
 
 Консольное приложение для управления музыкальным коллективом:
 учет групп, оценка кандидатов, планирование репетиций,
@@ -175,40 +175,38 @@ wsl ./venv/bin/python manage.py runserver
 http://127.0.0.1:8000/
 ```
 
-## Страницы веб-интерфейса (ПР5–ПР9)
-
+## Страницы веб-интерфейса (ПР5–ПР13)
 - `/` — главная страница: описание приложения и навигация
-  (view-функция `index()`, шаблон `homepage/index.html`);
+  (view-класс `HomePageView(TemplateView)`, шаблон `homepage/index.html`);
 - `/bands/` — список групп через ORM (`order_by("name")`)
   + поиск по названию/инструменту (`Q`, `icontains`)
   (view-функция `band_list()`, шаблон `bands/band_list.html`);
 - `/bands/<slug:slug>/` — страница группы через ORM
-  (`get_object_or_404(Band, slug=slug)`, `members.count()`,
+  (`BandDetailView(DetailView)` по `slug`, `members.count()`,
   доступность на текущую дату через `active().exists()`)
-  (view-функция `band_detail()`, шаблон `bands/band_detail.html`);
+  (шаблон `bands/band_detail.html`);
 - `/bands/available/?date=YYYY-MM-DD` — поиск свободных групп
   на дату, форма GET + `active()` и `exclude(pk__in=...)`
   (отменённые/завершённые не блокируют дату)
   (view-функция `available_bands()`,
   шаблон `bands/available.html`);
-- `/rehearsals/` — список активных репетиций через форму
-  `RehearsalFilterForm` (GET: дата/группа/поиск/сортировка,
+- `/rehearsals/` — список активных репетиций через `RehearsalListView(ListView)`
+  (GET-фильтр `RehearsalFilterForm`: дата/группа/поиск/сортировка,
   `cleaned_data` только после `is_valid()`),
   `annotate` + `F` + `values`, белый список сортировки,
-  `Paginator` по 5, навигация с `{% querystring %}`;
+  пагинация `paginate_by = 5` из `DataMixin`, навигация с `{% querystring %}`;
   кнопки «Создать», «Редактировать», отмена через POST-форму
-  (view-функция `rehearsal_list()`,
-  шаблон `rehearsals/rehearsal_list.html`);
-- `/rehearsals/create/` — создание репетиции (`RehearsalForm`,
-  `initial` с текущей датой, проверка прошлого и занятости,
+  (шаблон `rehearsals/rehearsal_list.html`);
+- `/rehearsals/create/` — создание репетиции (`RehearsalCreateView(CreateView)`,
+  `RehearsalForm`, `initial` с текущей датой, проверка прошлого и занятости,
   `redirect` после сохранения);
 - `/rehearsals/<int:rehearsal_id>/edit/` — редактирование
-  (`instance=`, занятость без учёта себя через `exclude`);
+  (`RehearsalUpdateView(UpdateView)`, только `active()`, занятость без учёта себя);
 - `/rehearsals/<int:rehearsal_id>/cancel/` — отмена только POST
   (`@require_POST`, `cancel()` → статус, без удаления;
   повторная отмена — 404, GET — 405);
 - `/rehearsals/<int:rehearsal_id>/` — страница репетиции
-  (`select_related("band")`, ссылка «Редактировать»);
+  (`RehearsalDetailView(DetailView)`, `select_related("band")`, ссылка «Редактировать»);
 - `/rehearsals/statistics/` — статистика по статусам
   и по группам (см. ПР10);
 - `/bands/<slug:slug>/` — страница группы + загрузка фото
@@ -258,6 +256,7 @@ HTML вынесен из Python-кода в шаблоны, функция `page
 │   ├── settings.py    # ru-RU, Europe/Moscow, DIRS templates/
 │   │                   # + toolbar, INTERNAL_IPS, band_context (ПР10)
 │   ├── urls.py        # include() приложений + handler404 + __debug__/
+│   ├── utils.py         # DataMixin: title_page, paginate_by (ПР13)
 │   ├── asgi.py
 │   └── wsgi.py
 ├── templates/         # base.html + includes/navigation.html (ПР6)
@@ -266,7 +265,7 @@ HTML вынесен из Python-кода в шаблоны, функция `page
 │   ├── context_processors.py  # band_context (ПР10)
 │   ├── forms.py       # BandImageForm (ПР11)
 │   ├── admin.py       # BandAdmin + MemberInline/RehearsalInline
-│   ├── views.py       # на ORM + status + slug-деталка + фото (ПР11)
+│   ├── views.py       # на ORM + status + slug-деталка + фото (ПР11), CBV (ПР13)
 │   ├── urls.py        # list/detail(slug)/available
 │   ├── migrations/    # 0001 (ПР9), 0002–0004 slug (ПР10), 0005 image
 │   └── templates/bands/
@@ -278,7 +277,7 @@ HTML вынесен из Python-кода в шаблоны, функция `page
 │   ├── models.py      # Rehearsal: status TextChoices + QuerySet/Manager
 │   ├── forms.py       # RehearsalFilterForm + RehearsalForm (ПР11)
 │   ├── admin.py       # RehearsalAdmin (действия, inline-поля)
-│   ├── views.py       # CRUD через формы + ORM (ПР11)
+│   ├── views.py       # CRUD через CBV + формы + ORM (ПР11, ПР13)
 │   ├── urls.py        # list/create/statistics/edit/cancel/detail
 │   ├── migrations/    # 0001 (ПР9), 0002–0004 статусы (ПР10)
 │   └── templates/rehearsals/  # + rehearsal_form.html (ПР11)

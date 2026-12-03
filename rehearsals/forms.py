@@ -97,7 +97,7 @@ class RehearsalForm(forms.ModelForm):
         rehearsal_date = self.cleaned_data.get("rehearsal_date")
         if rehearsal_date and rehearsal_date < timezone.localdate():
             raise forms.ValidationError(
-                "Нельзя создать репетицию на прошедшую дату."
+                "Нельзя указать прошедшую дату."
             )
         return rehearsal_date
 

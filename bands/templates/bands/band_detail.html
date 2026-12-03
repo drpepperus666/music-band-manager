@@ -1,11 +1,4 @@
 {% extends "base.html" %}
-{% block title %}
- {% if band %}
- {{ band.name }} – Bandly
- {% else %}
- Группа не найдена – Bandly
- {% endif %}
-{% endblock %}
 {% block content %}
  {% if band %}
  <div class="detail-head">

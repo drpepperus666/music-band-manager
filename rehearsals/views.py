@@ -1,11 +1,18 @@
-"""Страницы репетиций: формы Django (ПР11) + ORM (ПР9–ПР10)."""
+"""Страницы репетиций: CBV (ПР13) + формы (ПР11) + ORM (ПР9–ПР10)."""
 
-from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.views.generic import (
+    CreateView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
 
+from bandly.utils import DataMixin
 from bands.models import Band
 
 from .forms import RehearsalFilterForm, RehearsalForm
@@ -18,113 +25,158 @@ SORT_FIELDS = {
 }
 
 
-def rehearsal_list(request):
-    """Список активных репетиций: форма фильтра, сортировка, пагинация."""
-    form = RehearsalFilterForm(request.GET or None)
-    form_valid = form.is_bound and form.is_valid()
-    error = None
-    booking_date = None
-    band_id = None
-    sort = "date"
-    if form_valid:
-        booking_date = form.cleaned_data.get("date")
-        band = form.cleaned_data.get("band")
-        band_id = band.pk if band else None
-        query = form.cleaned_data.get("q") or ""
-        sort = form.cleaned_data.get("sort") or "date"
-    else:
-        query = ""
-        if form.is_bound:
-            error = "Проверьте корректность параметров фильтрации."
+class RehearsalListView(DataMixin, ListView):
+    """Список активных репетиций: фильтр, сортировка, пагинация."""
 
-    rehearsals_data = Rehearsal.objects.active()
-
-    if booking_date:
-        rehearsals_data = rehearsals_data.for_date(booking_date)
-    if band_id:
-        rehearsals_data = rehearsals_data.filter(
-            band_id=band_id,
-        )
-    if query:
-        rehearsals_data = rehearsals_data.filter(
-            Q(band__name__icontains=query)
-            | Q(band__required_instrument__icontains=query),
-        )
-
-    sort_field = SORT_FIELDS.get(sort, "rehearsal_date")
-    rehearsals_data = (
-        rehearsals_data.annotate(
-            band_name=F("band__name"),
-        )
-        .values(
-            "id",
-            "rehearsal_date",
-            "participants",
-            "status",
-            "band_name",
-        )
-        .order_by(sort_field, "id")
-    )
-
-    paginator = Paginator(rehearsals_data, 5)
-    page_obj = paginator.get_page(request.GET.get("page"))
-
-    context = {
-        "rehearsals": page_obj,
-        "page_obj": page_obj,
-        "form": form,
-        "error": error,
+    # Модель, данные которой необходимо отображать.
+    model = Rehearsal
+    # Шаблон страницы со списком репетиций.
+    template_name = "rehearsals/rehearsal_list.html"
+    # Имя переменной со списком репетиций в шаблоне.
+    context_object_name = "rehearsals"
+    # Заголовок страницы формирует примесь DataMixin.
+    # Число записей на странице задаёт примесь (paginate_by = 5).
+    title_page = "Список репетиций"
+    extra_context = {
+        "page_description": "Просмотр и фильтрация активных репетиций",
     }
-    return render(request, "rehearsals/rehearsal_list.html", context)
 
-
-def rehearsal_detail(request, rehearsal_id):
-    """Страница репетиции из ORM, 404 если не найдена."""
-    rehearsal = get_object_or_404(
-        Rehearsal.objects.select_related("band"),
-        pk=rehearsal_id,
-    )
-    return render(
-        request,
-        "rehearsals/rehearsal_detail.html",
-        {"rehearsal": rehearsal},
-    )
-
-
-def rehearsal_create(request):
-    """Создание репетиции через ModelForm."""
-    if request.method == "POST":
-        form = RehearsalForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect("rehearsals:list")
-    else:
-
-        form = RehearsalForm(
-            initial={"rehearsal_date": timezone.localdate()},
+    def get_queryset(self):
+        """Активные репетиции с учётом фильтрации и сортировки."""
+        # Параметры фильтрации из GET-запроса.
+        self.filter_form = RehearsalFilterForm(self.request.GET or None)
+        # Проверяем форму один раз, результат сохраняем.
+        self.filter_valid = (
+            self.filter_form.is_bound and self.filter_form.is_valid()
         )
-    context = {"form": form}
-    return render(request, "rehearsals/rehearsal_form.html", context)
+        # Значения фильтров по умолчанию.
+        self.booking_date = None
+        self.band_id = None
+        self.query = ""
+        self.sort = "date"
+        if self.filter_valid:
+            self.booking_date = self.filter_form.cleaned_data.get("date")
+            band = self.filter_form.cleaned_data.get("band")
+            self.band_id = band.pk if band else None
+            self.query = self.filter_form.cleaned_data.get("q") or ""
+            self.sort = self.filter_form.cleaned_data.get("sort") or "date"
+        # Выбираем только активные репетиции.
+        rehearsals_data = Rehearsal.objects.active()
+        # Фильтрация только при корректных параметрах.
+        if self.filter_valid:
+            if self.booking_date:
+                rehearsals_data = rehearsals_data.for_date(
+                    self.booking_date,
+                )
+            if self.band_id:
+                rehearsals_data = rehearsals_data.filter(
+                    band_id=self.band_id,
+                )
+            if self.query:
+                rehearsals_data = rehearsals_data.filter(
+                    Q(band__name__icontains=self.query)
+                    | Q(band__required_instrument__icontains=self.query),
+                )
+        # Поле сортировки из белого списка.
+        sort_field = SORT_FIELDS.get(self.sort, "rehearsal_date")
+        # Название группы, нужные поля, стабильный порядок.
+        return (
+            rehearsals_data.annotate(
+                band_name=F("band__name"),
+            )
+            .values(
+                "id",
+                "rehearsal_date",
+                "participants",
+                "status",
+                "band_name",
+            )
+            .order_by(sort_field, "id")
+        )
+
+    def get_context_data(self, **kwargs):
+        """Форма фильтра, ошибка и общее число репетиций."""
+        context = super().get_context_data(**kwargs)
+        # Общее число записей с учётом фильтров (без среза страницы).
+        context["total_rehearsals"] = self.get_queryset().count()
+        context["form"] = self.filter_form
+        if self.filter_form.is_bound and not self.filter_valid:
+            context["error"] = (
+                "Проверьте корректность параметров фильтрации."
+            )
+        else:
+            context["error"] = None
+        return context
 
 
-def rehearsal_update(request, rehearsal_id):
-    """Редактирование активной репетиции через ModelForm."""
-    rehearsal = get_object_or_404(
-        Rehearsal.objects.active(),
-        pk=rehearsal_id,
-    )
-    if request.method == "POST":
-        form = RehearsalForm(request.POST, instance=rehearsal)
-        if form.is_valid():
-            form.save()
-            return redirect("rehearsals:list")
-    else:
-        form = RehearsalForm(instance=rehearsal)
-    context = {
-        "form": form,
-        "rehearsal": rehearsal,
-    }
-    return render(request, "rehearsals/rehearsal_form.html", context)
+class RehearsalDetailView(DataMixin, DetailView):
+    """Страница одной репетиции, 404 если не найдена."""
+
+    # Модель, объект которой необходимо получить.
+    model = Rehearsal
+    # Шаблон подробной информации о репетиции.
+    template_name = "rehearsals/rehearsal_detail.html"
+    # Имя переменной объекта в шаблоне.
+    context_object_name = "rehearsal"
+    # Имя параметра URL, содержащего первичный ключ.
+    pk_url_kwarg = "rehearsal_id"
+
+    def get_queryset(self):
+        """Репетиции с заранее загруженной группой."""
+        return Rehearsal.objects.select_related("band")
+
+    def get_context_data(self, **kwargs):
+        """Заголовок вкладки с номером репетиции."""
+        context = super().get_context_data(**kwargs)
+        # Заголовок формируется динамически — с номером репетиции.
+        return self.get_mixin_context(
+            context,
+            title=f"Репетиция № {self.object.pk}",
+        )
+
+
+class RehearsalCreateView(DataMixin, CreateView):
+    """Создание репетиции через RehearsalForm (ПР11)."""
+
+    # Модель, объект которой необходимо создать.
+    model = Rehearsal
+    # Форма создания репетиции (проверки внутри формы).
+    form_class = RehearsalForm
+    # Шаблон формы.
+    template_name = "rehearsals/rehearsal_form.html"
+    # Имя объекта в контексте шаблона.
+    context_object_name = "rehearsal"
+    # Адрес перенаправления после успешного создания.
+    success_url = reverse_lazy("rehearsals:list")
+    # Заголовок страницы формирует примесь DataMixin.
+    title_page = "Создание репетиции"
+
+    def get_initial(self):
+        """Начальное значение даты — сегодня (как в ПР11)."""
+        return {"rehearsal_date": timezone.localdate()}
+
+
+class RehearsalUpdateView(DataMixin, UpdateView):
+    """Редактирование активной репетиции через RehearsalForm."""
+
+    # Модель редактируемого объекта.
+    model = Rehearsal
+    # Форма редактирования репетиции (проверки внутри формы).
+    form_class = RehearsalForm
+    # Шаблон формы.
+    template_name = "rehearsals/rehearsal_form.html"
+    # Имя объекта в контексте шаблона.
+    context_object_name = "rehearsal"
+    # Имя параметра URL с первичным ключом объекта.
+    pk_url_kwarg = "rehearsal_id"
+    # Адрес перенаправления после успешного изменения.
+    success_url = reverse_lazy("rehearsals:list")
+    # Заголовок страницы формирует примесь DataMixin.
+    title_page = "Редактирование репетиции"
+
+    def get_queryset(self):
+        """Редактировать можно только активные репетиции."""
+        return Rehearsal.objects.active()
 
 
 @require_POST

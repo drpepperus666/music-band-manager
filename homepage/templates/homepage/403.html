@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}
+403 – доступ запрещён – Bandly
+{% endblock %}
+{% block content %}
+<div class="error-page">
+<div class="error-code">403</div>
+<h1>Сюда нельзя</h1>
+<p>Недостаточно прав или форма устарела. Обновите страницу и попробуйте снова.</p>
+<a href="{% url 'homepage:index' %}" class="btn btn-primary">
+На главную
+</a>
+</div>
+{% endblock %}

@@ -22,3 +22,4 @@ if settings.DEBUG:
     )
 
 handler404 = "homepage.views.page_not_found"
+handler500 = "homepage.views.server_error"

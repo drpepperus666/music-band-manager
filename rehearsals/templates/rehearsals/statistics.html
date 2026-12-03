@@ -22,7 +22,7 @@
    <div class="stat-label">Завершённых</div>
   </div>
   <div class="stat-card">
-   <div class="stat-value">{{ avg_participants|default:"—" }}</div>
+   <div class="stat-value">{{ avg_participants|floatformat:1|default:"—" }}</div>
    <div class="stat-label">Средний состав</div>
   </div>
  </div>

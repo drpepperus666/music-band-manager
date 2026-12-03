@@ -1,9 +1,7 @@
 {% extends "base.html" %}
-{% block title %}
- Репетиции – Bandly
-{% endblock %}
 {% block content %}
- <h1>Репетиции</h1>
+<h1>{{ title }}</h1>
+<p>{{ page_description }}</p>
  <p>
  <a href="{% url 'rehearsals:create' %}" class="btn btn-primary">Создать репетицию</a>
  </p>
@@ -46,9 +44,9 @@
  {% if error %}
  <div class="alert alert-danger">{{ error }}</div>
  {% endif %}
- <p>
- Всего репетиций: {{ page_obj.paginator.count }}
- </p>
+<p>
+ Всего активных репетиций по выбранным условиям: {{ total_rehearsals }}
+</p>
  <ul class="list-group">
  {% for rehearsal in rehearsals %}
   <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">

@@ -42,5 +42,7 @@
   </li>
  {% endfor %}
  </ul>
+ {% elif not booking_date and not error %}
+ <p>Выберите дату, чтобы найти свободные группы.</p>
  {% endif %}
 {% endblock %}

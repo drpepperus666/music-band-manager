@@ -5,12 +5,12 @@ from . import views
 app_name = "rehearsals"
 
 urlpatterns = [
-    path("", views.rehearsal_list, name="list"),
-    path("create/", views.rehearsal_create, name="create"),
+    path("", views.RehearsalListView.as_view(), name="list"),
+    path("create/", views.RehearsalCreateView.as_view(), name="create"),
     path("statistics/", views.statistics, name="statistics"),
     path(
         "<int:rehearsal_id>/edit/",
-        views.rehearsal_update,
+        views.RehearsalUpdateView.as_view(),
         name="update",
     ),
     path(
@@ -20,7 +20,7 @@ urlpatterns = [
     ),
     path(
         "<int:rehearsal_id>/",
-        views.rehearsal_detail,
+        views.RehearsalDetailView.as_view(),
         name="detail",
     ),
 ]

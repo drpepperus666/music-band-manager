@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}
+500 – ошибка сервера – Bandly
+{% endblock %}
+{% block content %}
+<div class="error-page">
+<div class="error-code">500</div>
+<h1>Что-то сломалось на нашей стороне</h1>
+<p>Попробуйте обновить страницу или зайти позже.</p>
+<a href="{% url 'homepage:index' %}" class="btn btn-primary">
+На главную
+</a>
+</div>
+{% endblock %}
