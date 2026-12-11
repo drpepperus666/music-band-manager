@@ -1,4 +1,4 @@
-# Система организации музыкальных групп (ПР3 ООП + ПР5 Django + ПР6 шаблоны + ПР7 SQLite + ПР9 ORM + ПР10 Admin + ПР11 Forms + ПР13 CBV + ПР14 Users)
+# Система организации музыкальных групп (ПР3 ООП + ПР5 Django + ПР6 шаблоны + ПР7 SQLite + ПР9 ORM + ПР10 Admin + ПР11 Forms + ПР13 CBV + ПР14 Users + ПР15 Tests)
 
 Консольное приложение для управления музыкальным коллективом:
 учет групп, оценка кандидатов, планирование репетиций,
@@ -137,7 +137,7 @@
 ## Требования
 
 - Python 3.12+
-- Django 5.2, pytest, flake8, autopep8
+- Django 5.2, pytest, pytest-django, flake8, autopep8
 
 Установка:
 
@@ -277,12 +277,13 @@ HTML вынесен из Python-кода в шаблоны, функция `page
 │   ├── urls.py        # login/logout/register/profile/password-*
 │   ├── admin.py       # CustomUserAdmin + RehearsalInline
 │   ├── context_processors.py  # is_manager
-│   ├── tests.py       # 26 тестов модели, форм и представлений
+│   ├── tests/         # test_models, test_forms, test_urls, test_views (ПР15)
 │   └── migrations/    # 0001
 ├── bands/             # группы (ПР9 модель, ПР10 admin/slug, ПР11 фото)
 │   ├── models.py      # Band: + slug, get_absolute_url(), save(), image
 │   ├── context_processors.py  # band_context (ПР10)
 │   ├── forms.py       # BandImageForm (ПР11)
+│   ├── tests/         # модели, форма фото, маршруты, представления (ПР15)
 │   ├── admin.py       # BandAdmin + MemberInline/RehearsalInline
 │   ├── views.py       # на ORM + status + slug-деталка + фото (ПР11), CBV (ПР13)
 │   ├── urls.py        # list/detail(slug)/available
@@ -291,6 +292,7 @@ HTML вынесен из Python-кода в шаблоны, функция `page
 ├── members/           # участники (ПР9 модель, ПР10 admin/GeneratedField)
 │   ├── models.py      # Member: + is_experienced (GeneratedField)
 │   ├── admin.py       # MemberAdmin
+│   ├── tests/         # test_models: участники и связь с группой (ПР15)
 │   └── migrations/    # 0001 (полная схема, пересобрана в ПР14)
 ├── rehearsals/        # репетиции (формы ПР11, статусы ПР10, доступ ПР14)
 │   ├── models.py      # Rehearsal: status TextChoices, user, QuerySet/Manager
@@ -298,13 +300,15 @@ HTML вынесен из Python-кода в шаблоны, функция `page
 │   ├── admin.py       # RehearsalAdmin (действия, inline-поля, организатор)
 │   ├── views.py       # CRUD через CBV + формы + ORM (ПР11, ПР13, ПР14)
 │   ├── urls.py        # list/create/statistics/edit/cancel/detail
-│   ├── tests.py       # 25 тестов форм, представлений и доступа
+│   ├── tests/         # модели, менеджеры, формы, URL, представления, статистика (ПР15)
 │   ├── migrations/    # 0001 + 0002_rehearsal_user (ПР14)
 │   └── templates/rehearsals/  # + rehearsal_form.html (ПР11)
 ├── models/            # классы ПР3 (консольный слой, без изменений)
 ├── db/                # SQLite-слой ПР7 + import_sqlite_to_orm.py (ПР9/10)
 ├── sql/               # schema.sql, queries.sql (ПР7, исторический слой)
 ├── data/              # JSON ПР3 + bands.sqlite (ПР7, источник переноса)
+├── conftest.py        # общие фикстуры pytest: пользователи, менеджер, группа, репетиции (ПР15)
+├── pytest.ini         # настройки pytest-django: bandly.settings, поиск от корня (ПР15)
 └── tests/             # 47 тестов ПР3 (консольный слой)
 ```
 
@@ -531,7 +535,12 @@ python manage.py runserver
 репетициями). Учётные записи `admin` и `operator` созданы
 в ранних работах, их пароли не менялись.
 
-## Запуск тестов
+## Запуск тестов (ПР15)
+
+Тесты Django-приложения работают на `pytest` с плагином
+`pytest-django`: `pytest.ini` задаёт модуль настроек
+`bandly.settings`, шаблоны имён `test_*.py` и `*_tests.py`,
+поиск от корня проекта и флаг `-v`.
 
 ```text
 pytest -v
@@ -539,33 +548,46 @@ pytest -v
 wsl ./venv/bin/python -m pytest -v
 ```
 
-Тесты `pytest` (каталог `tests/`) проверяют консольный слой ПР3:
-создание объектов и атрибуты, `__str__`,
-методы (`is_suitable_for`, `cancel`), связь
-`Rehearsal.band is Band`, правило «второе активное
-бронирование запрещено, после отмены — разрешено»,
-`from_data/to_dict`, коллекции, `storage` roundtrip.
+Полный набор: 219 тестов, из них 172 написаны в ПР15.
 
-Django-тесты штатным раннером (51 тест):
+- `homepage/tests/` (5): маршруты, главная страница и страница 404;
+- `bands/tests/` (23): модель и `get_absolute_url`, форма загрузки
+  фото, маршруты, список с поиском, карточка, свободные группы;
+- `members/tests/` (4): модель участника, связь с группой;
+- `rehearsals/tests/` (80): модель и метод `cancel`, менеджер
+  (`active`, `cancelled`, `completed`, `for_date`, `for_user`,
+  параметризация по статусам), формы (прошедшая дата, занятость,
+  границы участников), маршруты, представления (список, фильтры,
+  сортировка, пагинация, карточка, создание, правка, отмена,
+  доступ гостя, владельца и менеджера), статистика;
+- `users/tests/` (60): модель и хеш пароля, формы регистрации,
+  входа, профиля и паролей, маршруты, регистрация, вход, выход,
+  профиль, смена и восстановление пароля;
+- `tests/` (47): консольный слой ПР3 (`is_suitable_for`, `cancel`,
+  `from_data/to_dict`, коллекции, `storage` roundtrip).
 
-- `rehearsals/tests.py` (25): фильтр, валидация даты/занятости/
-  участников, создание/редактирование/отмена, менеджер,
-  перенаправление гостя, 404 для чужих репетиций, назначение
-  владельца, права менеджера;
-- `users/tests.py` (26): модель и хеш пароля, формы регистрации
-  и входа, регистрация, вход, выход, профиль, смена и восстановление
-  пароля.
+Общие фикстуры лежат в корневом `conftest.py`: `user`,
+`another_user`, `manager` (группа «Менеджеры репетиций» с правом
+`cancel_rehearsal`), `band`, `rehearsal`, `cancelled_rehearsal`,
+`completed_rehearsal`, `another_rehearsal`, `authenticated_client`,
+`another_client`, `manager_client`. Тестовая база создаётся
+плагином на каждый тест (фикстура `db`), рабочая `db.sqlite3`
+не используется и не меняется.
+
+Выборочный запуск:
 
 ```text
-python manage.py test
-# только одно приложение:
-python manage.py test users
-```
-
-Системная проверка Django:
-
-```text
-wsl ./venv/bin/python manage.py check
+# одно приложение
+pytest users/tests
+# один модуль и одна функция
+pytest rehearsals/tests/test_managers.py
+pytest users/tests/test_views.py::test_login_with_next_parameter_returns_to_page
+# по подстроке имени
+pytest -k "cancel"
+# список найденных тестов
+pytest --collect-only
+# повторить только упавшие
+pytest --lf
 ```
 
 ## Проверка качества кода
@@ -584,9 +606,9 @@ git add .
 git commit -m "PR7: add SQLite database and SQL queries"
 ```
 
-## Текущее состояние и план развития (ПР5–ПР14)
+## Текущее состояние и план развития (ПР5–ПР15)
 
-Реализовано (ПР5–ПР14):
+Реализовано (ПР5–ПР15):
 
 - Django-проект `bandly`, приложения
   (`homepage`, `bands`, `members`, `rehearsals`, `users`);
@@ -617,11 +639,12 @@ git commit -m "PR7: add SQLite database and SQL queries"
   `paginate_by` в примеси `DataMixin`, тег `{% querystring %}`;
 - пользователи (ПР14): модель на `AbstractUser`, регистрация,
   вход, выход, профиль, смена и восстановление пароля, доступ
-  по владельцу, группа и собственное разрешение менеджера.
+  по владельцу, группа и собственное разрешение менеджера;
+- тестирование (ПР15): `pytest` и `pytest-django`, тесты
+  по приложениям, общие фикстуры в `conftest.py`, параметризация.
 
 Планируется (далее):
 
-- автоматизированное тестирование на `pytest-django`;
 - API;
 - контейнеризация;
 - CI/CD.
