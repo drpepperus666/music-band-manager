@@ -1,0 +1,14 @@
+{
+  "model": "GLM-5.4",
+  "date": "2026-12-11",
+  "passes": [
+    "outline",
+    "draft",
+    "fact-check",
+    "deslop-review",
+    "toc-render-check"
+  ],
+  "human_checked": [],
+  "disclosure": "Текст отчёта написан с помощью ИИ. Факты, числа и фрагменты кода сверенены с файлами проекта, логами docs/logs и историей Git; рисунки сняты с работающего приложения и терминала. Человеком отчёт ещё не проверялся.",
+  "docx": "docs/report_pr13.docx"
+}

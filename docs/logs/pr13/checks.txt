@@ -1,0 +1,26 @@
+
+$ python manage.py check
+System check identified no issues (0 silenced).
+
+$ python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ pytest -q
+...............................................                          [100%]
+47 passed in 0.15s
+
+$ python manage.py test
+Creating test database for alias 'default'...
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.077s
+
+OK
+Destroying test database for alias 'default'...
+Found 17 test(s).
+System check identified no issues (0 silenced).
+
+$ flake8 .
+
+$ echo $?
+0

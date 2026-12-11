@@ -1,0 +1,25 @@
+
+$ git log --oneline -3 9ff5fd8
+9ff5fd8 PR13: отчет по структуре 7.4
+1cce9fa PR13: классовые представления, пагинация, DataMixin
+f17a4db PR11: финальный UI — flatpickr, орнаменты, звёзды, полировка
+
+$ git show --stat --format='%h %s' 1cce9fa | head -n 18
+1cce9fa PR13: классовые представления, пагинация, DataMixin
+
+ README.md                                          |  33 ++-
+ bandly/urls.py                                     |   1 +
+ bandly/utils.py                                    |  27 +++
+ bands/forms.py                                     |  13 +-
+ bands/templates/bands/available.html               |   2 +
+ bands/templates/bands/band_detail.html             |   7 -
+ bands/urls.py                                      |   2 +-
+ bands/views.py                                     |  81 ++++---
+ homepage/templates/homepage/403.html               |  14 ++
+ homepage/templates/homepage/500.html               |  14 ++
+ homepage/urls.py                                   |   2 +-
+ homepage/views.py                                  |  13 +-
+ rehearsals/forms.py                                |   2 +-
+ .../templates/rehearsals/rehearsal_detail.html     |   9 +-
+ .../templates/rehearsals/rehearsal_form.html       |   7 -
+ .../templates/rehearsals/rehearsal_list.html       |  12 +-
