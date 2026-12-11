@@ -152,6 +152,9 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Название проекта в навигации и подвале страниц.
+SITE_NAME = 'Bandly'
+
 # Пользовательская модель, используемая системой аутентификации Django.
 AUTH_USER_MODEL = 'users.User'
 

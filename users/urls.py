@@ -1,5 +1,6 @@
 """Маршруты users: вход, выход, регистрация, профиль, пароль (ПР14)."""
 
+from django.conf import settings
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
@@ -20,6 +21,9 @@ urlpatterns = [
         auth_views.LoginView.as_view(
             template_name="registration/login.html",
             form_class=LoginForm,
+            # Штатный LoginView передаёт в шаблон site_name с именем хоста,
+            # поэтому название проекта для подвала задаётся явно.
+            extra_context={"site_name": settings.SITE_NAME},
         ),
         name="login",
     ),

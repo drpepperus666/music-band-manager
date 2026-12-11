@@ -52,6 +52,13 @@ def test_login_page_opens(client, db):
     assert isinstance(response.context["form"], LoginForm)
 
 
+def test_login_page_keeps_site_name_in_footer(client, db):
+    """Проверяет название сайта в подвале страницы входа."""
+    response = client.get(LOGIN_URL)
+    assert response.context["site_name"] == "Bandly"
+    assert "testserver" not in response.content.decode()
+
+
 def test_login_with_correct_credentials(client, user, test_password):
     """Проверяет вход с верными учётными данными."""
     response = client.post(
