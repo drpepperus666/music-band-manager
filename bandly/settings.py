@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'debug_toolbar',
     'homepage',
+    'users.apps.UsersConfig',
     'bands.apps.BandsConfig',
     'members.apps.MembersConfig',
     'rehearsals.apps.RehearsalsConfig',
@@ -75,6 +76,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'bands.context_processors.band_context',
+                'users.context_processors.navigation_context',
             ],
         },
     },
@@ -149,3 +151,24 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Пользовательская модель, используемая системой аутентификации Django.
+AUTH_USER_MODEL = 'users.User'
+
+# URL страницы входа.
+LOGIN_URL = 'users:login'
+
+# URL перенаправления после успешного входа.
+LOGIN_REDIRECT_URL = 'homepage:index'
+
+# URL перенаправления после выхода.
+LOGOUT_REDIRECT_URL = 'homepage:index'
+
+# Использование файлового почтового бэкенда.
+EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+
+# Каталог для сохранения отправленных писем.
+EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'
+
+# Адрес отправителя.
+DEFAULT_FROM_EMAIL = 'bandly@example.com'

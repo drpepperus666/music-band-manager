@@ -3,7 +3,8 @@
 Исходная база сохраняется без изменений, целевая база Django
 заполняется через ORM с сохранением идентификаторов и связей.
 Порядок: сначала независимые сущности (группы), затем зависимые
-(участники, репетиции).
+(участники, репетиции). С ПР14 репетиции привязаны к пользователю:
+владельцем перенесённых записей становится первый суперпользователь.
 
 Запуск из корня проекта:
     python db/import_sqlite_to_orm.py
@@ -25,6 +26,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bandly.settings")
 django.setup()
 
 from bands.models import Band  # noqa: E402
+from django.contrib.auth import get_user_model  # noqa: E402
 from members.models import Member  # noqa: E402
 from rehearsals.models import Rehearsal  # noqa: E402
 
@@ -32,6 +34,16 @@ from rehearsals.models import Rehearsal  # noqa: E402
 def main():
     if not SOURCE_DB.exists():
         raise FileNotFoundError(f"Исходная база не найдена: {SOURCE_DB}")
+    owner = (
+        get_user_model()
+        .objects.filter(is_superuser=True)
+        .order_by("pk")
+        .first()
+    )
+    if owner is None:
+        raise SystemExit(
+            "Нет суперпользователя. Создайте его командой createsuperuser."
+        )
     with sqlite3.connect(SOURCE_DB) as connection:
         connection.row_factory = sqlite3.Row
         bands = connection.execute(
@@ -83,6 +95,7 @@ ORDER BY id
                     pk=row["id"],
                     defaults={
                         "band_id": row["band_id"],
+                        "user": owner,
                         "rehearsal_date": date.fromisoformat(
                             row["rehearsal_date"]
                         ),

@@ -18,7 +18,7 @@ class MemberInline(admin.TabularInline):
 
 class RehearsalInline(admin.TabularInline):
     model = Rehearsal
-    fields = ("rehearsal_date", "participants", "status")
+    fields = ("user", "rehearsal_date", "participants", "status")
     extra = 0
     can_delete = False
 

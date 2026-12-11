@@ -3,4 +3,19 @@
  <a class="nav-link" href="{% url 'bands:list' %}">Группы ({{ bands_count }})</a>
  <a class="nav-link" href="{% url 'rehearsals:list' %}">Репетиции</a>
  <a class="nav-link" href="{% url 'rehearsals:statistics' %}">Статистика</a>
+ <div class="nav-user">
+ {% if user.is_authenticated %}
+ {% if is_manager %}
+ <span class="badge nav-badge">Менеджер</span>
+ {% endif %}
+ <a class="nav-link" href="{% url 'users:profile' %}">{{ user.name }}</a>
+ <a class="nav-link" href="{% url 'users:password_change' %}">Сменить пароль</a>
+ <form method="post" action="{% url 'users:logout' %}">
+ {% csrf_token %}
+ <button type="submit" class="btn btn-outline-secondary btn-sm">Выйти</button>
+ </form>
+ {% else %}
+ <a class="nav-link" href="{% url 'users:login' %}">Войти</a>
+ {% endif %}
+ </div>
 </nav>

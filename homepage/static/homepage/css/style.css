@@ -1109,3 +1109,46 @@ span.flatpickr-weekday {
 .flatpickr-months .flatpickr-next-month svg {
  fill: var(--star-rose);
 }
+
+/* ---------- блок авторизации в навигации (ПР14) ---------- */
+
+.nav-user {
+ display: flex;
+ flex: 0 0 auto;
+ align-items: center;
+ gap: 0.7rem;
+ margin-left: auto;
+}
+
+.nav-user form {
+ display: inline-flex;
+}
+
+nav.nav .nav-link {
+ white-space: nowrap;
+}
+
+nav.nav .nav-user .nav-link {
+ flex: 0 0 auto;
+ padding: 0.5rem 0.45rem;
+}
+
+.nav-badge {
+ background: linear-gradient(100deg, var(--star-violet), var(--star-rose));
+ color: #fff;
+ text-shadow: 0 0 8px rgba(240, 163, 207, 0.6);
+ border-radius: 999px;
+ padding: 0.35em 0.75em;
+ box-shadow: 0 0 18px rgba(139, 123, 216, 0.5);
+ white-space: nowrap;
+}
+
+/* ---------- формы входа, регистрации и профиля (ПР14) ---------- */
+
+.auth-form {
+ max-width: 28rem;
+}
+
+.form-control[readonly] {
+ opacity: 0.75;
+}

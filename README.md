@@ -1,4 +1,4 @@
-# Система организации музыкальных групп (ПР3 ООП + ПР5 Django + ПР6 шаблоны + ПР7 SQLite + ПР9 ORM + ПР10 Admin + ПР11 Forms + ПР13 CBV)
+# Система организации музыкальных групп (ПР3 ООП + ПР5 Django + ПР6 шаблоны + ПР7 SQLite + ПР9 ORM + ПР10 Admin + ПР11 Forms + ПР13 CBV + ПР14 Users)
 
 Консольное приложение для управления музыкальным коллективом:
 учет групп, оценка кандидатов, планирование репетиций,
@@ -175,7 +175,7 @@ wsl ./venv/bin/python manage.py runserver
 http://127.0.0.1:8000/
 ```
 
-## Страницы веб-интерфейса (ПР5–ПР13)
+## Страницы веб-интерфейса (ПР5–ПР14)
 - `/` — главная страница: описание приложения и навигация
   (view-класс `HomePageView(TemplateView)`, шаблон `homepage/index.html`);
 - `/bands/` — список групп через ORM (`order_by("name")`)
@@ -190,23 +190,30 @@ http://127.0.0.1:8000/
   (отменённые/завершённые не блокируют дату)
   (view-функция `available_bands()`,
   шаблон `bands/available.html`);
-- `/rehearsals/` — список активных репетиций через `RehearsalListView(ListView)`
+- `/users/` — вход, выход, регистрация, профиль, смена и восстановление
+  пароля (ПР14, перечень адресов в разделе «Пользователи»);
+- `/rehearsals/` — список доступных активных репетиций
+  через `RehearsalListView(ListView)` (только для авторизованных,
+  обычный пользователь видит свои, менеджер — все)
   (GET-фильтр `RehearsalFilterForm`: дата/группа/поиск/сортировка,
   `cleaned_data` только после `is_valid()`),
   `annotate` + `F` + `values`, белый список сортировки,
   пагинация `paginate_by = 5` из `DataMixin`, навигация с `{% querystring %}`;
   кнопки «Создать», «Редактировать», отмена через POST-форму
-  (шаблон `rehearsals/rehearsal_list.html`);
+  (шаблон `rehearsals/rehearsal_list.html`); гость перенаправляется
+  на `/users/login/?next=…`;
 - `/rehearsals/create/` — создание репетиции (`RehearsalCreateView(CreateView)`,
   `RehearsalForm`, `initial` с текущей датой, проверка прошлого и занятости,
-  `redirect` после сохранения);
+  `redirect` после сохранения; владельцем назначается текущий пользователь);
 - `/rehearsals/<int:rehearsal_id>/edit/` — редактирование
-  (`RehearsalUpdateView(UpdateView)`, только `active()`, занятость без учёта себя);
+  (`RehearsalUpdateView(UpdateView)`, только `active()` и свои репетиции,
+  занятость без учёта себя, чужая — 404);
 - `/rehearsals/<int:rehearsal_id>/cancel/` — отмена только POST
-  (`@require_POST`, `cancel()` → статус, без удаления;
-  повторная отмена — 404, GET — 405);
+  (`@login_required`, `@require_POST`, `cancel()` → статус, без удаления;
+  повторная отмена — 404, GET — 405, чужая — 404);
 - `/rehearsals/<int:rehearsal_id>/` — страница репетиции
-  (`RehearsalDetailView(DetailView)`, `select_related("band")`, ссылка «Редактировать»);
+  (`RehearsalDetailView(DetailView)`, `select_related("band")`,
+  только доступные репетиции, ссылка «Редактировать»);
 - `/rehearsals/statistics/` — статистика по статусам
   и по группам (см. ПР10);
 - `/bands/<slug:slug>/` — страница группы + загрузка фото
@@ -247,7 +254,7 @@ HTML вынесен из Python-кода в шаблоны, функция `page
   `js/main.js` (текущий год в подвале), `img/logo.png`;
   подключение через `{% load static %}` и `{% static %}`.
 
-## Структура Django-проекта (ПР5–ПР10)
+## Структура Django-проекта (ПР5–ПР14)
 
 ```text
 .
@@ -255,11 +262,23 @@ HTML вынесен из Python-кода в шаблоны, функция `page
 ├── bandly/            # конфигурация Django-проекта
 │   ├── settings.py    # ru-RU, Europe/Moscow, DIRS templates/
 │   │                   # + toolbar, INTERNAL_IPS, band_context (ПР10)
+│   │                   # + users (ПР14), AUTH_USER_MODEL, LOGIN_URL, почта
 │   ├── urls.py        # include() приложений + handler404 + __debug__/
 │   ├── utils.py         # DataMixin: title_page, paginate_by (ПР13)
 │   ├── asgi.py
 │   └── wsgi.py
 ├── templates/         # base.html + includes/navigation.html (ПР6)
+│   ├── registration/  # вход, регистрация, профиль, пароли (ПР14)
+│   └── includes/form_fields.html  # общий вывод полей формы (ПР14)
+├── users/             # пользователи (ПР14)
+│   ├── models.py      # User(AbstractUser): + name
+│   ├── forms.py       # LoginForm, CustomUserCreationForm, UserProfileForm
+│   ├── views.py       # RegisterView, RegisterDoneView, ProfileUpdateView
+│   ├── urls.py        # login/logout/register/profile/password-*
+│   ├── admin.py       # CustomUserAdmin + RehearsalInline
+│   ├── context_processors.py  # is_manager
+│   ├── tests.py       # 26 тестов модели, форм и представлений
+│   └── migrations/    # 0001
 ├── bands/             # группы (ПР9 модель, ПР10 admin/slug, ПР11 фото)
 │   ├── models.py      # Band: + slug, get_absolute_url(), save(), image
 │   ├── context_processors.py  # band_context (ПР10)
@@ -267,19 +286,20 @@ HTML вынесен из Python-кода в шаблоны, функция `page
 │   ├── admin.py       # BandAdmin + MemberInline/RehearsalInline
 │   ├── views.py       # на ORM + status + slug-деталка + фото (ПР11), CBV (ПР13)
 │   ├── urls.py        # list/detail(slug)/available
-│   ├── migrations/    # 0001 (ПР9), 0002–0004 slug (ПР10), 0005 image
+│   ├── migrations/    # 0001 (полная схема, пересобрана в ПР14)
 │   └── templates/bands/
 ├── members/           # участники (ПР9 модель, ПР10 admin/GeneratedField)
 │   ├── models.py      # Member: + is_experienced (GeneratedField)
 │   ├── admin.py       # MemberAdmin
-│   └── migrations/    # 0001 (ПР9), 0002 is_experienced
-├── rehearsals/        # репетиции (формы ПР11, статусы ПР10)
-│   ├── models.py      # Rehearsal: status TextChoices + QuerySet/Manager
+│   └── migrations/    # 0001 (полная схема, пересобрана в ПР14)
+├── rehearsals/        # репетиции (формы ПР11, статусы ПР10, доступ ПР14)
+│   ├── models.py      # Rehearsal: status TextChoices, user, QuerySet/Manager
 │   ├── forms.py       # RehearsalFilterForm + RehearsalForm (ПР11)
-│   ├── admin.py       # RehearsalAdmin (действия, inline-поля)
-│   ├── views.py       # CRUD через CBV + формы + ORM (ПР11, ПР13)
+│   ├── admin.py       # RehearsalAdmin (действия, inline-поля, организатор)
+│   ├── views.py       # CRUD через CBV + формы + ORM (ПР11, ПР13, ПР14)
 │   ├── urls.py        # list/create/statistics/edit/cancel/detail
-│   ├── migrations/    # 0001 (ПР9), 0002–0004 статусы (ПР10)
+│   ├── tests.py       # 25 тестов форм, представлений и доступа
+│   ├── migrations/    # 0001 + 0002_rehearsal_user (ПР14)
 │   └── templates/rehearsals/  # + rehearsal_form.html (ПР11)
 ├── models/            # классы ПР3 (консольный слой, без изменений)
 ├── db/                # SQLite-слой ПР7 + import_sqlite_to_orm.py (ПР9/10)
@@ -353,11 +373,16 @@ wsl ./venv/bin/python -m db.import_json
 Порядок работы с нуля:
 
 ```text
-python manage.py makemigrations bands members rehearsals
 python manage.py migrate
+python manage.py createsuperuser
 python db/import_sqlite_to_orm.py
 python manage.py runserver
 ```
+
+Миграции приложений уже лежат в репозитории, `makemigrations`
+нужен только после изменения моделей. Скрипт переноса назначает
+организатором перенесённых репетиций первого суперпользователя,
+поэтому учётная запись администратора создаётся до запуска скрипта.
 
 Скрипт `db/import_sqlite_to_orm.py` читает `data/bands.sqlite`
 и переносит записи через `update_or_create` с сохранением `id`
@@ -402,8 +427,9 @@ python manage.py runserver
 Развитие моделей:
 
 - `Rehearsal.status` — `TextChoices` (`active/cancelled/completed`)
-  вместо `is_cancelled` (удалён миграцией `0004`);
-  перенос значений — миграция данных `0003_migrate_statuses`;
+  вместо `is_cancelled`; перенос значений выполнялся миграциями
+  данных ПР10, история миграций пересобрана в ПР14, поэтому статус
+  и флаг `is_cancelled` входят в начальную миграцию `0001`;
   метод `cancel()` переводит в `cancelled`;
 - `RehearsalQuerySet`/`RehearsalManager`: `active()`, `cancelled()`,
   `completed()`, `for_date()`; представления используют
@@ -452,6 +478,59 @@ python manage.py runserver
   группы (`request.FILES`, показ `{{ band.image.url }}`), поле
   доступно и в админке.
 
+## Пользователи и разграничение доступа (ПР14)
+
+Модель пользователя `users.User` наследуется от `AbstractUser`
+и добавляет поле `name` («Имя для отображения»). Настройка
+`AUTH_USER_MODEL = "users.User"` задана до первой миграции,
+поэтому история миграций `bands`, `members` и `rehearsals`
+пересобрана: `0001` каждого приложения содержит полную схему,
+`rehearsals/0002` добавляет связь с организатором.
+
+- связь с владельцем: `Rehearsal.user`
+  (`ForeignKey(settings.AUTH_USER_MODEL, PROTECT,
+  related_name="rehearsals")`);
+- `RehearsalQuerySet.for_user(user)`: пользователю с правом
+  `rehearsals.cancel_rehearsal` отдаёт все репетиции, остальным —
+  только собственные; право объявлено в `Meta.permissions`;
+- адреса `/users/` (пространство имён `users`):
+  - `login/`, `logout/` — `LoginView` с формой `LoginForm`
+    (`AuthenticationForm`, русский текст ошибки), `LogoutView`
+    только POST-кнопкой «Выйти» в навигации;
+  - `register/`, `register-done/` — `RegisterView(CreateView)`
+    с формой `CustomUserCreationForm` (логин, имя, обязательная
+    почта, пароли) и страница подтверждения;
+  - `profile/` — `ProfileUpdateView(LoginRequiredMixin, UpdateView)`
+    с формой `UserProfileForm` (имя и почта; логин выводится
+    полем только для чтения);
+  - `password-change/`, `password-change/done/`,
+    `password-reset/`, `password-reset/done/`,
+    `password-reset/<uidb64>/<token>/`,
+    `password-reset/complete/` — штатные представления Django
+    с шаблонами `templates/registration/`;
+- настройки: `LOGIN_URL`, `LOGIN_REDIRECT_URL`, `LOGOUT_REDIRECT_URL`,
+  почтовый бэкенд `filebased.EmailBackend` (письма сохраняются
+  в каталог `sent_emails/`, он исключён из Git);
+- доступ: классы репетиций наследуют `LoginRequiredMixin`,
+  отмена защищена `login_required` и `require_POST`; гость получает
+  перенаправление на вход, чужая репетиция — 404, владельцем новой
+  репетиции становится текущий пользователь (`form_valid`);
+- навигация зависит от состояния авторизации: гость видит
+  «Войти», авторизованный — имя, «Сменить пароль» и «Выйти»;
+  член группы «Менеджеры репетиций» видит бейдж «Менеджер»
+  (флаг `is_manager` из контекстного процессора
+  `users.context_processors.navigation_context`);
+- административная панель: `CustomUserAdmin(UserAdmin)` со своими
+  формами для модели `users.User`, столбцами `name` и `email`,
+  inline-списком репетиций пользователя; в `RehearsalAdmin`
+  добавлен столбец и поиск по организатору.
+
+Демо-учётные записи в `db.sqlite3` (пароль `Bandly-Demo-2026`):
+`manager` (группа «Менеджеры репетиций», видит и отменяет любые
+репетиции), `musician` и `sting` (обычные пользователи со своими
+репетициями). Учётные записи `admin` и `operator` созданы
+в ранних работах, их пароли не менялись.
+
 ## Запуск тестов
 
 ```text
@@ -460,18 +539,27 @@ pytest -v
 wsl ./venv/bin/python -m pytest -v
 ```
 
-Тесты проверяют: создание объектов и атрибуты, `__str__`,
+Тесты `pytest` (каталог `tests/`) проверяют консольный слой ПР3:
+создание объектов и атрибуты, `__str__`,
 методы (`is_suitable_for`, `cancel`), связь
 `Rehearsal.band is Band`, правило «второе активное
 бронирование запрещено, после отмены — разрешено»,
 `from_data/to_dict`, коллекции, `storage` roundtrip.
 
-Django-тесты форм и представлений (`rehearsals/tests.py`,
-17 тестов: фильтр, валидация даты/занятости/участников,
-создание/редактирование/отмена, менеджер):
+Django-тесты штатным раннером (51 тест):
+
+- `rehearsals/tests.py` (25): фильтр, валидация даты/занятости/
+  участников, создание/редактирование/отмена, менеджер,
+  перенаправление гостя, 404 для чужих репетиций, назначение
+  владельца, права менеджера;
+- `users/tests.py` (26): модель и хеш пароля, формы регистрации
+  и входа, регистрация, вход, выход, профиль, смена и восстановление
+  пароля.
 
 ```text
-wsl ./venv/bin/python manage.py test rehearsals
+python manage.py test
+# только одно приложение:
+python manage.py test users
 ```
 
 Системная проверка Django:
@@ -496,12 +584,12 @@ git add .
 git commit -m "PR7: add SQLite database and SQL queries"
 ```
 
-## Текущее состояние и план развития (ПР11)
+## Текущее состояние и план развития (ПР5–ПР14)
 
-Реализовано (ПР5–ПР11):
+Реализовано (ПР5–ПР14):
 
 - Django-проект `bandly`, приложения
-  (`homepage`, `bands`, `members`, `rehearsals`);
+  (`homepage`, `bands`, `members`, `rehearsals`, `users`);
 - маршрутизация URL двух уровней (`include()`),
   именованные маршруты и пространства имен;
 - view-функции через `render()` и страницы-шаблоны
@@ -523,10 +611,17 @@ git commit -m "PR7: add SQLite database and SQL queries"
   `GeneratedField`, `slug` + `get_absolute_url`, контекстный
   процессор, Debug Toolbar;
 - формы Django (ПР11): фильтр через `Form`, создание/редактирование
-  через `ModelForm`, отмена через POST, фото через `ImageField`.
+  через `ModelForm`, отмена через POST, фото через `ImageField`;
+- классовые представления (ПР13): `ListView`, `DetailView`,
+  `CreateView`, `UpdateView`, `TemplateView`, пагинация через
+  `paginate_by` в примеси `DataMixin`, тег `{% querystring %}`;
+- пользователи (ПР14): модель на `AbstractUser`, регистрация,
+  вход, выход, профиль, смена и восстановление пароля, доступ
+  по владельцу, группа и собственное разрешение менеджера.
 
 Планируется (далее):
 
-- пользователи и API;
+- автоматизированное тестирование на `pytest-django`;
+- API;
 - контейнеризация;
 - CI/CD.

@@ -1,4 +1,4 @@
-"""Корневая маршрутизация Bandly (ПР5, ПР10 DDT, ПР11 media)."""
+"""Корневая маршрутизация Bandly (ПР5, ПР10 DDT, ПР11 media, ПР14 users)."""
 
 from django.conf import settings
 from django.conf.urls.static import static
@@ -10,6 +10,7 @@ urlpatterns = [
     path("", include("homepage.urls")),
     path("bands/", include("bands.urls")),
     path("rehearsals/", include("rehearsals.urls")),
+    path("users/", include("users.urls")),
 ]
 
 if settings.DEBUG:

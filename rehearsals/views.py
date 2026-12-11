@@ -1,5 +1,7 @@
-"""Страницы репетиций: CBV (ПР13) + формы (ПР11) + ORM (ПР9–ПР10)."""
+"""Страницы репетиций: CBV (ПР13), формы (ПР11), доступ (ПР14)."""
 
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Avg, Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -25,8 +27,12 @@ SORT_FIELDS = {
 }
 
 
-class RehearsalListView(DataMixin, ListView):
-    """Список активных репетиций: фильтр, сортировка, пагинация."""
+class RehearsalListView(DataMixin, LoginRequiredMixin, ListView):
+    """Список доступных репетиций: фильтр, сортировка, пагинация.
+
+    Обычный пользователь видит свои репетиции, менеджер с правом
+    cancel_rehearsal видит репетиции всех пользователей.
+    """
 
     # Модель, данные которой необходимо отображать.
     model = Rehearsal
@@ -42,7 +48,7 @@ class RehearsalListView(DataMixin, ListView):
     }
 
     def get_queryset(self):
-        """Активные репетиции с учётом фильтрации и сортировки."""
+        """Активные репетиции, доступные пользователю, с фильтрацией."""
         # Параметры фильтрации из GET-запроса.
         self.filter_form = RehearsalFilterForm(self.request.GET or None)
         # Проверяем форму один раз, результат сохраняем.
@@ -60,8 +66,10 @@ class RehearsalListView(DataMixin, ListView):
             self.band_id = band.pk if band else None
             self.query = self.filter_form.cleaned_data.get("q") or ""
             self.sort = self.filter_form.cleaned_data.get("sort") or "date"
-        # Выбираем только активные репетиции.
-        rehearsals_data = Rehearsal.objects.active()
+        # Выбираем только активные репетиции, доступные пользователю.
+        rehearsals_data = Rehearsal.objects.active().for_user(
+            self.request.user,
+        )
         # Фильтрация только при корректных параметрах.
         if self.filter_valid:
             if self.booking_date:
@@ -109,8 +117,8 @@ class RehearsalListView(DataMixin, ListView):
         return context
 
 
-class RehearsalDetailView(DataMixin, DetailView):
-    """Страница одной репетиции, 404 если не найдена."""
+class RehearsalDetailView(DataMixin, LoginRequiredMixin, DetailView):
+    """Страница доступной репетиции, 404 если не найдена или чужая."""
 
     # Модель, объект которой необходимо получить.
     model = Rehearsal
@@ -122,8 +130,10 @@ class RehearsalDetailView(DataMixin, DetailView):
     pk_url_kwarg = "rehearsal_id"
 
     def get_queryset(self):
-        """Репетиции с заранее загруженной группой."""
-        return Rehearsal.objects.select_related("band")
+        """Доступные репетиции с заранее загруженной группой."""
+        return Rehearsal.objects.for_user(
+            self.request.user,
+        ).select_related("band")
 
     def get_context_data(self, **kwargs):
         """Заголовок вкладки с номером репетиции."""
@@ -135,8 +145,8 @@ class RehearsalDetailView(DataMixin, DetailView):
         )
 
 
-class RehearsalCreateView(DataMixin, CreateView):
-    """Создание репетиции через RehearsalForm (ПР11)."""
+class RehearsalCreateView(DataMixin, LoginRequiredMixin, CreateView):
+    """Создание репетиции через RehearsalForm (ПР11, ПР14)."""
 
     # Модель, объект которой необходимо создать.
     model = Rehearsal
@@ -151,13 +161,18 @@ class RehearsalCreateView(DataMixin, CreateView):
     # Заголовок страницы формирует примесь DataMixin.
     title_page = "Создание репетиции"
 
+    def form_valid(self, form):
+        # Назначаем владельцем текущего авторизованного пользователя.
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
     def get_initial(self):
         """Начальное значение даты — сегодня (как в ПР11)."""
         return {"rehearsal_date": timezone.localdate()}
 
 
-class RehearsalUpdateView(DataMixin, UpdateView):
-    """Редактирование активной репетиции через RehearsalForm."""
+class RehearsalUpdateView(DataMixin, LoginRequiredMixin, UpdateView):
+    """Редактирование своей активной репетиции через RehearsalForm."""
 
     # Модель редактируемого объекта.
     model = Rehearsal
@@ -175,15 +190,18 @@ class RehearsalUpdateView(DataMixin, UpdateView):
     title_page = "Редактирование репетиции"
 
     def get_queryset(self):
-        """Редактировать можно только активные репетиции."""
-        return Rehearsal.objects.active()
+        """Редактировать можно только доступные активные репетиции."""
+        return Rehearsal.objects.active().for_user(self.request.user)
 
 
+@login_required
 @require_POST
 def rehearsal_cancel(request, rehearsal_id):
-    """Отмена активной репетиции (статус, без удаления)."""
+    """Отмена доступной активной репетиции (статус, без удаления)."""
+    # Получаем только активную репетицию, доступную текущему пользователю.
+    # Если запись не найдена, возвращаем ошибку 404.
     rehearsal = get_object_or_404(
-        Rehearsal.objects.active(),
+        Rehearsal.objects.active().for_user(request.user),
         pk=rehearsal_id,
     )
     rehearsal.cancel()

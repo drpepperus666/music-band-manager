@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+ <h1>{{ title }}</h1>
+ <div class="mb-3 auth-form">
+ <label for="profile-username" class="form-label">Логин</label>
+ <input
+ type="text"
+ id="profile-username"
+ class="form-control"
+ value="{{ object.username }}"
+ readonly
+ >
+ </div>
+ <form method="post" class="auth-form" novalidate>
+ {% csrf_token %}
+ {% include "includes/form_fields.html" %}
+ <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+ </form>
+ <a
+ href="{% url 'users:password_change' %}"
+ class="btn btn-outline-secondary mt-3"
+ >
+ Сменить пароль
+ </a>
+{% endblock %}

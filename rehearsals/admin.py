@@ -1,7 +1,6 @@
-"""Административная панель rehearsals: репетиции групп (ПР10)."""
+"""Административная панель rehearsals: репетиции групп (ПР10, ПР14)."""
 
-from django.contrib import admin
-from django.contrib import messages
+from django.contrib import admin, messages
 
 from .models import Rehearsal
 
@@ -12,18 +11,24 @@ class RehearsalAdmin(admin.ModelAdmin):
         "id",
         "band",
         "band_instrument",
+        "user",
         "rehearsal_date",
         "participants",
         "status",
     )
     list_display_links = ("id",)
-    search_fields = ("band__name", "band__required_instrument")
+    search_fields = (
+        "band__name",
+        "band__required_instrument",
+        "user__username",
+        "user__name",
+    )
     list_filter = ("rehearsal_date", "status")
     ordering = ("-rehearsal_date",)
     list_per_page = 20
-    list_select_related = ("band",)
+    list_select_related = ("band", "user")
     date_hierarchy = "rehearsal_date"
-    autocomplete_fields = ("band",)
+    autocomplete_fields = ("band", "user")
     readonly_fields = ("id",)
     actions = ("cancel_rehearsals", "restore_rehearsals")
 

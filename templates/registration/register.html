@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}
+ Регистрация – Bandly
+{% endblock %}
+{% block content %}
+ <h1>Регистрация в Bandly</h1>
+ <form method="post" class="auth-form" novalidate>
+ {% csrf_token %}
+ {% include "includes/form_fields.html" %}
+ <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+ </form>
+{% endblock %}
