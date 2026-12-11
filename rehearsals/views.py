@@ -190,8 +190,10 @@ class RehearsalUpdateView(DataMixin, LoginRequiredMixin, UpdateView):
     title_page = "Редактирование репетиции"
 
     def get_queryset(self):
-        """Редактировать можно только доступные активные репетиции."""
-        return Rehearsal.objects.active().for_user(self.request.user)
+        """Редактировать можно только свои активные репетиции."""
+        # Право отмены даёт менеджеру просмотр и отмену чужих репетиций,
+        # но не их редактирование.
+        return Rehearsal.objects.active().filter(user=self.request.user)
 
 
 @login_required

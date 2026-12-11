@@ -419,6 +419,15 @@ def test_manager_can_cancel_another_user_rehearsal(
     assert rehearsal.status == Rehearsal.Status.CANCELLED
 
 
+def test_manager_cannot_edit_another_user_rehearsal(
+    manager_client,
+    another_rehearsal,
+):
+    """Проверяет, что право отмены не разрешает править чужие записи."""
+    response = manager_client.get(update_url(another_rehearsal.pk))
+    assert response.status_code == 404
+
+
 # --- разграничение доступа ---
 
 
