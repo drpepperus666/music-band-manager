@@ -1,0 +1,31 @@
+ИСТОРИЧЕСКИЙ RED/GREEN ПРИМЕР: первая попытка не разрешила доступ к базе данных тесту без фикстуры db. Повторный запуск после настройки теста прошёл. Ошибка относилась к настройке теста, не к странице; это не результат текущего полного прогона.
+
+$ pytest homepage/tests/test_views.py::test_homepage_opens --tb=short
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 1 item
+homepage/tests/test_views.py::test_homepage_opens FAILED                 [100%]
+=================================== FAILURES ===================================
+_____________________________ test_homepage_opens ______________________________
+venv/lib/python3.13/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+venv/lib/python3.13/site-packages/django/core/handlers/base.py:220: in _get_response
+    response = response.render()
+…
+venv/lib/python3.13/site-packages/django/db/backends/base/base.py:296: in _cursor
+    self.ensure_connection()
+E   RuntimeError: Database access not allowed, use the "django_db" mark, or the "db" or "transactional_db" fixtures to enable it.
+=========================== short test summary info ============================
+FAILED homepage/tests/test_views.py::test_homepage_opens - RuntimeError: Data...
+============================== 1 failed in 0.17s ===============================
+
+$ pytest homepage/tests/test_views.py::test_homepage_opens
+collecting ... collected 1 item
+homepage/tests/test_views.py::test_homepage_opens PASSED                 [100%]
+============================== 1 passed in 0.07s ===============================

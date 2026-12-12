@@ -1,0 +1,54 @@
+$ git log --format=%h %an %s -8
+59ec88c drpepperus666 PR14: название проекта в подвале страницы входа
+785a58c drpepperus666 PR13: отчет по ГОСТ (docx, рисунки, логи проверок)
+755422c drpepperus666 PR14: редактирование репетиции доступно только владельцу
+861bc88 drpepperus666 PR15: тесты приложения users, README
+39e7b77 drpepperus666 PR15: тесты моделей, менеджеров, форм, маршрутов и представлений
+4ff1eda drpepperus666 PR15: настройка pytest и pytest-django, общие фикстуры в conftest.py
+14f95d3 drpepperus666 PR14: пользователи, авторизация и разграничение доступа
+9ff5fd8 drpepperus666 PR13: отчет по структуре 7.4
+
+$ git show --stat --format=%h %s 4ff1eda
+4ff1eda PR15: настройка pytest и pytest-django, общие фикстуры в conftest.py
+
+ conftest.py      | 154 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ pytest.ini       |   5 +-
+ requirements.txt |   1 +
+ 3 files changed, 159 insertions(+), 1 deletion(-)
+
+$ git show --stat --format=%h %s 39e7b77
+39e7b77 PR15: тесты моделей, менеджеров, форм, маршрутов и представлений
+
+ bands/tests.py                      |   1 -
+ bands/tests/__init__.py             |   0
+ bands/tests/test_forms.py           |  61 +++++
+ bands/tests/test_models.py          |  52 ++++
+ bands/tests/test_urls.py            |  18 ++
+ bands/tests/test_views.py           | 134 +++++++++++
+ homepage/tests/__init__.py          |   0
+ homepage/tests/test_urls.py         |   8 +
+ homepage/tests/test_views.py        |  38 +++
+ members/tests.py                    |   1 -
+ members/tests/__init__.py           |   0
+ members/tests/test_models.py        |  51 ++++
+ rehearsals/tests.py                 | 316 ------------------------
+ rehearsals/tests/__init__.py        |   0
+ rehearsals/tests/test_forms.py      | 127 ++++++++++
+ rehearsals/tests/test_managers.py   |  94 ++++++++
+ rehearsals/tests/test_models.py     |  62 +++++
+ rehearsals/tests/test_statistics.py |  88 +++++++
+ rehearsals/tests/test_urls.py       |  33 +++
+ rehearsals/tests/test_views.py      | 467 ++++++++++++++++++++++++++++++++++++
+ 20 files changed, 1233 insertions(+), 318 deletions(-)
+
+$ git show --stat --format=%h %s 861bc88
+861bc88 PR15: тесты приложения users, README
+
+ README.md                  |  91 +++++++----
+ users/tests.py             | 241 ----------------------------
+ users/tests/__init__.py    |   0
+ users/tests/test_forms.py  | 121 ++++++++++++++
+ users/tests/test_models.py |  90 +++++++++++
+ users/tests/test_urls.py   |  47 ++++++
+ users/tests/test_views.py  | 385 +++++++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 700 insertions(+), 275 deletions(-)

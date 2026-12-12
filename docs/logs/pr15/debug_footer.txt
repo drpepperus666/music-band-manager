@@ -1,0 +1,42 @@
+ИСТОРИЧЕСКИЙ RED/GREEN ПРИМЕР ПР14: первый запуск обнаружил site_name=testserver вместо Bandly. После передачи настроенного контекста в LoginView повторный запуск прошёл. Не является текущим полным прогоном.
+
+$ pytest users/tests/test_views.py -k keeps_site_name --tb=short
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 31 items / 30 deselected / 1 selected
+
+users/tests/test_views.py::test_login_page_keeps_site_name_in_footer FAILED [100%]
+
+=================================== FAILURES ===================================
+__________________ test_login_page_keeps_site_name_in_footer ___________________
+users/tests/test_views.py:58: in test_login_page_keeps_site_name_in_footer
+    assert response.context["site_name"] == "Bandly"
+E   AssertionError: assert 'testserver' == 'Bandly'
+E     - Bandly
+E     + testserver
+---------------------------- Captured stderr setup -----------------------------
+Creating test database for alias 'default'...
+--------------------------- Captured stderr teardown ---------------------------
+Destroying test database for alias 'default'...
+=========================== short test summary info ============================
+FAILED users/tests/test_views.py::test_login_page_keeps_site_name_in_footer
+======================= 1 failed, 30 deselected in 0.15s =======================
+
+$ pytest users/tests/test_views.py -k keeps_site_name
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 31 items / 30 deselected / 1 selected
+
+users/tests/test_views.py::test_login_page_keeps_site_name_in_footer PASSED [100%]
+
+======================= 1 passed, 30 deselected in 0.13s ======================

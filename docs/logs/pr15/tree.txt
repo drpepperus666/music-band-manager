@@ -1,0 +1,24 @@
+$ find . -type f -name test_*.py -not -path ./venv/* -not -path ./.superpowers/* | sort | xargs wc -l
+   61 ./bands/tests/test_forms.py
+   52 ./bands/tests/test_models.py
+   18 ./bands/tests/test_urls.py
+  134 ./bands/tests/test_views.py
+    8 ./homepage/tests/test_urls.py
+   38 ./homepage/tests/test_views.py
+   51 ./members/tests/test_models.py
+  127 ./rehearsals/tests/test_forms.py
+   94 ./rehearsals/tests/test_managers.py
+   62 ./rehearsals/tests/test_models.py
+   88 ./rehearsals/tests/test_statistics.py
+   33 ./rehearsals/tests/test_urls.py
+  476 ./rehearsals/tests/test_views.py
+  149 ./tests/test_bands.py
+   99 ./tests/test_members.py
+  113 ./tests/test_rehearsals.py
+   26 ./tests/test_room.py
+   83 ./tests/test_storage.py
+  121 ./users/tests/test_forms.py
+   90 ./users/tests/test_models.py
+   47 ./users/tests/test_urls.py
+  392 ./users/tests/test_views.py
+ 2362 total

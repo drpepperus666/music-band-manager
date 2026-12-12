@@ -1,0 +1,38 @@
+
+$ pytest rehearsals/tests/test_managers.py
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 11 items
+
+rehearsals/tests/test_managers.py::test_status_manager_returns_only_matching_status[active-active] PASSED [  9%]
+rehearsals/tests/test_managers.py::test_status_manager_returns_only_matching_status[cancelled-cancelled] PASSED [ 18%]
+rehearsals/tests/test_managers.py::test_status_manager_returns_only_matching_status[completed-completed] PASSED [ 27%]
+rehearsals/tests/test_managers.py::test_active_manager_returns_active_rehearsals PASSED [ 36%]
+rehearsals/tests/test_managers.py::test_for_date_returns_rehearsals_for_selected_date PASSED [ 45%]
+rehearsals/tests/test_managers.py::test_only_active_rehearsal_occupies_band[rehearsal] PASSED [ 54%]
+rehearsals/tests/test_managers.py::test_only_active_rehearsal_occupies_band[cancelled_rehearsal] PASSED [ 63%]
+rehearsals/tests/test_managers.py::test_only_active_rehearsal_occupies_band[completed_rehearsal] PASSED [ 72%]
+rehearsals/tests/test_managers.py::test_for_user_returns_own_rehearsals_only PASSED [ 81%]
+rehearsals/tests/test_managers.py::test_for_user_returns_all_rehearsals_for_manager PASSED [ 90%]
+rehearsals/tests/test_managers.py::test_active_manager_combines_filters PASSED [100%]
+
+============================== 11 passed in 1.31s ==============================
+
+$ pytest users/tests/test_views.py::test_login_with_next_parameter_returns_to_page
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 1 item
+
+users/tests/test_views.py::test_login_with_next_parameter_returns_to_page PASSED [100%]
+
+============================== 1 passed in 0.23s ===============================

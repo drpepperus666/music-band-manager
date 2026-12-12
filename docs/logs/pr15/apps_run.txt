@@ -1,0 +1,36 @@
+$ venv/bin/pytest users/tests -q
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: /Users/d.d.lyapunov/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collected 61 items
+
+users/tests/test_forms.py .........                                      [ 14%]
+users/tests/test_models.py ........                                      [ 27%]
+users/tests/test_views.py .............................                  [ 75%]
+users/tests/test_forms.py ...                                            [ 80%]
+users/tests/test_models.py ..                                            [ 83%]
+users/tests/test_urls.py ........                                        [ 96%]
+users/tests/test_views.py ..                                             [100%]
+
+============================== 61 passed in 4.08s ==============================
+
+$ venv/bin/pytest rehearsals/tests -q
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: /Users/d.d.lyapunov/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collected 81 items
+
+rehearsals/tests/test_forms.py ................                          [ 19%]
+rehearsals/tests/test_managers.py ...........                            [ 33%]
+rehearsals/tests/test_models.py ......                                   [ 40%]
+rehearsals/tests/test_statistics.py ....                                 [ 45%]
+rehearsals/tests/test_views.py ......................................    [ 92%]
+rehearsals/tests/test_urls.py ......                                     [100%]
+
+============================== 81 passed in 6.62s ==============================

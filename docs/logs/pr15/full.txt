@@ -1,0 +1,38 @@
+$ venv/bin/pytest -q
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: /Users/d.d.lyapunov/GolandProjects/music-band-manager
+configfile: pytest.ini
+testpaths: .
+plugins: django-4.14.0
+collected 221 items
+
+bands/tests/test_forms.py ....                                           [  1%]
+bands/tests/test_models.py ......                                        [  4%]
+bands/tests/test_urls.py .                                               [  4%]
+bands/tests/test_views.py ..........                                     [  9%]
+homepage/tests/test_views.py ....                                        [ 11%]
+members/tests/test_models.py ....                                        [ 13%]
+rehearsals/tests/test_forms.py ................                          [ 20%]
+rehearsals/tests/test_managers.py ...........                            [ 25%]
+rehearsals/tests/test_models.py ......                                   [ 28%]
+rehearsals/tests/test_statistics.py ....                                 [ 29%]
+rehearsals/tests/test_views.py ......................................    [ 47%]
+users/tests/test_forms.py .........                                      [ 51%]
+users/tests/test_models.py ........                                      [ 54%]
+users/tests/test_views.py .............................                  [ 67%]
+bands/tests/test_urls.py ..                                              [ 68%]
+homepage/tests/test_urls.py .                                            [ 69%]
+rehearsals/tests/test_urls.py ......                                     [ 71%]
+tests/test_bands.py .................                                    [ 79%]
+tests/test_members.py .........                                          [ 83%]
+tests/test_rehearsals.py ...........                                     [ 88%]
+tests/test_room.py ....                                                  [ 90%]
+tests/test_storage.py ......                                             [ 93%]
+users/tests/test_forms.py ...                                            [ 94%]
+users/tests/test_models.py ..                                            [ 95%]
+users/tests/test_urls.py ........                                        [ 99%]
+users/tests/test_views.py ..                                             [100%]
+
+============================= 221 passed in 10.91s =============================

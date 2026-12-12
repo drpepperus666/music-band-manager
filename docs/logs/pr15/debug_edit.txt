@@ -1,0 +1,41 @@
+ИСТОРИЧЕСКИЙ RED/GREEN ПРИМЕР: первая команда воспроизводит дефект до ограничения выборки по владельцу. Повторный запуск после исправления прошёл. Это не результат текущего полного прогона.
+
+$ pytest rehearsals/tests/test_views.py -k manager_cannot_edit --tb=short
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 38 items / 37 deselected / 1 selected
+
+rehearsals/tests/test_views.py::test_manager_cannot_edit_another_user_rehearsal FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_manager_cannot_edit_another_user_rehearsal ________________
+rehearsals/tests/test_views.py:428: in test_manager_cannot_edit_another_user_rehearsal
+    assert response.status_code == 404
+E   assert 200 == 404
+E    +  where 200 = <TemplateResponse status_code=200, "text/html; charset=utf-8">.status_code
+---------------------------- Captured stderr setup -----------------------------
+Creating test database for alias 'default'...
+--------------------------- Captured stderr teardown ---------------------------
+Destroying test database for alias 'default'...
+=========================== short test summary info ============================
+FAILED rehearsals/tests/test_views.py::test_manager_cannot_edit_another_user_rehearsal
+======================= 1 failed, 37 deselected in 0.30s =======================
+
+$ pytest rehearsals/tests/test_views.py -k manager_cannot_edit
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 38 items / 37 deselected / 1 selected
+
+rehearsals/tests/test_views.py::test_manager_cannot_edit_another_user_rehearsal PASSED [100%]
+
+======================= 1 passed, 37 deselected in 0.26s =======================

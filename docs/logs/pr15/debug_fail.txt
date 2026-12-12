@@ -1,0 +1,47 @@
+ИСТОРИЧЕСКИЙ ДИАГНОСТИЧЕСКИЙ ПРИМЕР. Первый выборочный запуск показал один сбой, повторный запуск тех же четырёх тестов прошёл. Причина расхождения в исходном логе не записана. Этот пример не является итогом текущего полного прогона.
+
+$ pytest rehearsals/tests/test_views.py -k manager --tb=short
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 38 items / 34 deselected / 4 selected
+
+rehearsals/tests/test_views.py::test_manager_can_cancel_another_user_rehearsal PASSED [ 25%]
+rehearsals/tests/test_views.py::test_manager_cannot_edit_another_user_rehearsal PASSED [ 50%]
+rehearsals/tests/test_views.py::test_manager_sees_rehearsals_of_all_users FAILED [ 75%]
+rehearsals/tests/test_views.py::test_regular_user_has_no_manager_mark PASSED [100%]
+
+=================================== FAILURES ===================================
+__________________ test_manager_sees_rehearsals_of_all_users ___________________
+rehearsals/tests/test_views.py:467: in test_manager_sees_rehearsals_of_all_users
+    assert set(item_ids(response)) == {rehearsal.id, another_rehearsal.id}
+E   AssertionError: assert set() == {1, 2}
+E     Extra items in the right set:
+E     1
+E     2
+E     Full diff: (-: missing in left side, +: extra in right side)
+E     + set()...
+=========================== short test summary info ============================
+FAILED rehearsals/tests/test_views.py::test_manager_sees_rehearsals_of_all_users
+================== 1 failed, 3 passed, 34 deselected in 0.78s ==================
+
+$ pytest rehearsals/tests/test_views.py -k manager
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- ~/GolandProjects/music-band-manager/venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: ~/GolandProjects/music-band-manager
+configfile: pytest.ini
+plugins: django-4.14.0
+collecting ... collected 38 items / 34 deselected / 4 selected
+
+rehearsals/tests/test_views.py::test_manager_can_cancel_another_user_rehearsal PASSED [ 25%]
+rehearsals/tests/test_views.py::test_manager_cannot_edit_another_user_rehearsal PASSED [ 50%]
+rehearsals/tests/test_views.py::test_manager_sees_rehearsals_of_all_users PASSED [ 75%]
+rehearsals/tests/test_views.py::test_regular_user_has_no_manager_mark PASSED [100%]
+
+======================= 4 passed, 34 deselected in 0.76s =======================

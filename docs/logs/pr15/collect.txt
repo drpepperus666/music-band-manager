@@ -1,0 +1,475 @@
+$ venv/bin/pytest --collect-only
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- /Users/d.d.lyapunov/GolandProjects/music-band-manager/venv/bin/python3.13
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: bandly.settings (from ini)
+rootdir: /Users/d.d.lyapunov/GolandProjects/music-band-manager
+configfile: pytest.ini
+testpaths: .
+plugins: django-4.14.0
+collecting ... collected 221 items
+
+<Dir music-band-manager>
+  <Package bands>
+    <Package tests>
+      <Module test_forms.py>
+        Тесты форм приложения bands: загрузка фото группы.
+        <Function test_image_form_accepts_small_image>
+          Проверяет, что небольшое изображение проходит проверку.
+        <Function test_image_form_rejects_oversized_image>
+          Проверяет ограничение размера файла в 5 МБ.
+        <Function test_image_form_rejects_non_image>
+          Проверяет, что файл без изображения отклоняется.
+        <Function test_image_form_edits_only_image_field>
+          Проверяет, что форма содержит только поле image.
+      <Module test_models.py>
+        Тесты модели Band приложения bands.
+        <Function test_band_creation>
+          Проверяет сохранение группы и значения полей.
+        <Function test_band_str>
+          Проверяет строковое представление группы.
+        <Function test_band_absolute_url>
+          Проверяет адрес страницы группы по slug.
+        <Function test_band_members_relation>
+          Проверяет связь группы с участниками.
+        <Function test_bands_are_ordered_by_name>
+          Проверяет сортировку групп по названию.
+        <Function test_band_image_is_optional>
+          Проверяет, что фото группы необязательно.
+      <Module test_urls.py>
+        Тесты маршрутов приложения bands.
+        <Function test_band_detail_url>
+          Проверяет URL карточки группы по slug.
+      <Module test_views.py>
+        Тесты представлений приложения bands: список, карточка, свободные группы.
+        <Function test_band_list_shows_all_bands>
+          Проверяет вывод списка групп для всех посетителей.
+        <Function test_band_list_search_filters_by_query>
+          Проверяет поиск группы по названию и инструменту.
+        <Function test_band_detail_shows_band>
+          Проверяет карточку группы и заголовок вкладки.
+        <Function test_band_detail_unknown_slug_returns_404>
+          Проверяет ответ 404 для отсутствующей группы.
+        <Function test_available_bands_excludes_band_with_active_rehearsal>
+          Проверяет, что занятая группа не попадает в список свободных.
+        <Function test_available_bands_cancelled_rehearsal_frees_band>
+          Проверяет, что отменённая репетиция не блокирует группу.
+        <Function test_available_bands_without_date_shows_hint>
+          Проверяет подсказку при отсутствии даты.
+        <Function test_available_bands_invalid_date_shows_error>
+          Проверяет сообщение об ошибке для некорректной даты.
+        <Function test_available_bands_past_date_shows_error>
+          Проверяет сообщение об ошибке для прошедшей даты.
+        <Function test_band_photo_upload>
+          Проверяет загрузку фото группы через карточку.
+  <Package homepage>
+    <Package tests>
+      <Module test_views.py>
+        Тесты представлений приложения homepage.
+        <Function test_homepage_opens>
+          Проверяет успешное открытие главной страницы.
+        <Function test_homepage_uses_template_view>
+          Проверяет, что главная страница обрабатывается классом.
+        <Function test_homepage_shows_bands_count>
+          Проверяет передачу числа групп через контекстный процессор.
+        <Function test_unknown_page_shows_custom_404>
+          Проверяет собственную страницу ошибки 404.
+  <Package members>
+    <Package tests>
+      <Module test_models.py>
+        Тесты модели Member приложения members.
+        <Function test_member_creation>
+          Проверяет создание участника и связь с группой.
+        <Function test_member_str>
+          Проверяет строковое представление участника.
+        <Function test_member_is_experienced_from_three_years>
+          Проверяет вычисляемый признак опытного участника.
+        <Function test_members_are_ordered_by_experience>
+          Проверяет порядок участников по убыванию опыта.
+  <Package rehearsals>
+    <Package tests>
+      <Module test_forms.py>
+        Тесты форм приложения rehearsals: фильтр списка и форма репетиции.
+        <Function test_filter_form_validation[data0-True-None]>
+          Проверяет фильтр списка на корректные и некорректные данные.
+        <Function test_filter_form_validation[data1-True-None]>
+          Проверяет фильтр списка на корректные и некорректные данные.
+        <Function test_filter_form_validation[data2-False-date]>
+          Проверяет фильтр списка на корректные и некорректные данные.
+        <Function test_filter_form_validation[data3-False-band]>
+          Проверяет фильтр списка на корректные и некорректные данные.
+        <Function test_filter_form_validation[data4-False-sort]>
+          Проверяет фильтр списка на корректные и некорректные данные.
+        <Function test_form_valid_with_future_date>
+          Проверяет форму с корректной будущей датой.
+        <Function test_form_accepts_participants_in_bounds[1]>
+          Проверяет допустимые значения числа участников.
+        <Function test_form_accepts_participants_in_bounds[5]>
+          Проверяет допустимые значения числа участников.
+        <Function test_form_accepts_participants_in_bounds[100]>
+          Проверяет допустимые значения числа участников.
+        <Function test_form_rejects_participants_out_of_bounds[0]>
+          Проверяет недопустимые значения числа участников.
+        <Function test_form_rejects_participants_out_of_bounds[101]>
+          Проверяет недопустимые значения числа участников.
+        <Function test_form_rejects_participants_out_of_bounds[-1]>
+          Проверяет недопустимые значения числа участников.
+        <Function test_form_rejects_past_date>
+          Проверяет отклонение прошедшей даты.
+        <Function test_form_rejects_double_booking>
+          Проверяет запрет второй активной репетиции на ту же дату.
+        <Function test_form_allows_date_of_cancelled_rehearsal>
+          Проверяет, что отменённая запись не блокирует дату.
+        <Function test_form_allows_editing_own_instance>
+          Проверяет редактирование без смены даты.
+      <Module test_managers.py>
+        Тесты менеджера Rehearsal.objects: статусы, даты и владельцы.
+        <Function test_status_manager_returns_only_matching_status[active-active]>
+          Проверяет, что метод менеджера возвращает один статус.
+        <Function test_status_manager_returns_only_matching_status[cancelled-cancelled]>
+          Проверяет, что метод менеджера возвращает один статус.
+        <Function test_status_manager_returns_only_matching_status[completed-completed]>
+          Проверяет, что метод менеджера возвращает один статус.
+        <Function test_active_manager_returns_active_rehearsals>
+          Проверяет получение активных репетиций.
+        <Function test_for_date_returns_rehearsals_for_selected_date>
+          Проверяет фильтрацию репетиций по дате.
+        <Function test_only_active_rehearsal_occupies_band[rehearsal]>
+          Проверяет, что группу на дату занимает только активная запись.
+        <Function test_only_active_rehearsal_occupies_band[cancelled_rehearsal]>
+          Проверяет, что группу на дату занимает только активная запись.
+        <Function test_only_active_rehearsal_occupies_band[completed_rehearsal]>
+          Проверяет, что группу на дату занимает только активная запись.
+        <Function test_for_user_returns_own_rehearsals_only>
+          Проверяет, что пользователь видит только свои репетиции.
+        <Function test_for_user_returns_all_rehearsals_for_manager>
+          Проверяет, что менеджер видит репетиции всех пользователей.
+        <Function test_active_manager_combines_filters>
+          Проверяет цепочку методов менеджера.
+      <Module test_models.py>
+        Тесты модели Rehearsal: создание, связи, строковое представление.
+        <Function test_rehearsal_creation>
+          Проверяет создание репетиции и значения полей.
+        <Function test_rehearsal_str>
+          Проверяет строковое представление репетиции.
+        <Function test_rehearsal_relations>
+          Проверяет связи репетиции с пользователем и группой.
+        <Function test_rehearsal_defaults>
+          Проверяет статус и число участников по умолчанию.
+        <Function test_cancel_changes_status_without_deletion>
+          Проверяет отмену: статус меняется, запись остаётся.
+        <Function test_model_permissions>
+          Проверяет набор разрешений, созданных для модели.
+      <Module test_statistics.py>
+        Тесты страницы статистики репетиций (дополнительный модуль).
+        <Function test_statistics_available_for_anonymous>
+          Проверяет доступность статистики без авторизации.
+        <Function test_statistics_available_for_authorized>
+          Проверяет доступность статистики для авторизованного.
+        <Function test_statistics_counts_by_status>
+          Проверяет подсчёт репетиций по статусам.
+        <Function test_statistics_groups_show_active_counts>
+          Проверяет число активных репетиций по группам.
+      <Module test_views.py>
+        Тесты представлений rehearsals: список, карточка, формы и доступ.
+        <Function test_list_shows_only_own_rehearsals>
+          Проверяет, что в списке только записи текущего пользователя.
+        <Function test_list_uses_template_and_title>
+          Проверяет шаблон списка и заголовок вкладки из DataMixin.
+        <Function test_list_excludes_cancelled_rehearsals>
+          Проверяет, что отменённые записи не входят в список.
+        <Function test_list_empty_state>
+          Проверяет список без записей.
+        <Function test_list_filters_by_date>
+          Проверяет фильтрацию списка по дате.
+        <Function test_list_filters_by_band>
+          Проверяет фильтрацию списка по группе.
+        <Function test_list_sorts_by_selected_field>
+          Проверяет сортировку списка по дате и по участникам.
+        <Function test_list_invalid_filter_shows_error>
+          Проверяет сообщение об ошибке для некорректного фильтра.
+        <Function test_list_pagination_five_per_page>
+          Проверяет постраничный вывод: 5 записей на странице.
+        <Function test_list_pagination_keeps_sort_parameter>
+          Проверяет сохранение сортировки в ссылках пагинации.
+        <Function test_list_invalid_page_number_returns_404>
+          Проверяет ответ 404 для некорректного номера страницы.
+        <Function test_detail_shows_own_rehearsal>
+          Проверяет карточку своей репетиции и заголовок вкладки.
+        <Function test_detail_missing_rehearsal_returns_404>
+          Проверяет ответ 404 для отсутствующей репетиции.
+        <Function test_detail_another_user_rehearsal_returns_404>
+          Проверяет запрет просмотра чужой репетиции по прямой ссылке.
+        <Function test_create_page_opens>
+          Проверяет открытие формы создания.
+        <Function test_create_assigns_current_user>
+          Проверяет автоматическое назначение владельца.
+        <Function test_create_busy_band_returns_error>
+          Проверяет вывод ошибки формы для занятой группы.
+        <Function test_create_on_date_of_cancelled_rehearsal_allowed>
+          Проверяет бизнес-правило: отменённая запись не блокирует дату.
+        <Function test_update_page_opens>
+          Проверяет открытие формы редактирования.
+        <Function test_update_own_rehearsal_keeps_owner_and_status>
+          Проверяет сохранение изменений и целостность данных.
+        <Function test_update_to_date_of_cancelled_rehearsal_allowed>
+          Проверяет перенос своей репетиции на дату отменённой записи.
+        <Function test_update_missing_rehearsal_returns_404>
+          Проверяет ответ 404 при редактировании без объекта.
+        <Function test_update_another_user_rehearsal_returns_404>
+          Проверяет запрет редактирования чужой репетиции.
+        <Function test_update_cancelled_rehearsal_returns_404>
+          Проверяет запрет редактирования отменённой репетиции.
+        <Function test_cancel_own_active_rehearsal>
+          Проверяет отмену своей активной репетиции.
+        <Function test_cancel_another_user_rehearsal_forbidden>
+          Проверяет запрет отмены чужой репетиции.
+        <Function test_cancel_get_is_not_allowed>
+          Проверяет, что отмена доступна только методом POST.
+        <Function test_cancel_missing_rehearsal_returns_404>
+          Проверяет ответ 404 при отмене без объекта.
+        <Function test_cancel_already_cancelled_returns_404>
+          Проверяет ответ 404 при повторной отмене.
+        <Function test_manager_can_cancel_another_user_rehearsal>
+          Проверяет право менеджера отменять чужие репетиции.
+        <Function test_manager_cannot_edit_another_user_rehearsal>
+          Проверяет, что право отмены не разрешает править чужие записи.
+        <Function test_anonymous_is_redirected_to_login[rehearsals:list-args0]>
+          Проверяет перенаправление на страницу входа без авторизации.
+        <Function test_anonymous_is_redirected_to_login[rehearsals:detail-args1]>
+          Проверяет перенаправление на страницу входа без авторизации.
+        <Function test_anonymous_is_redirected_to_login[rehearsals:create-args2]>
+          Проверяет перенаправление на страницу входа без авторизации.
+        <Function test_anonymous_is_redirected_to_login[rehearsals:update-args3]>
+          Проверяет перенаправление на страницу входа без авторизации.
+        <Function test_anonymous_cancel_is_redirected_to_login>
+          Проверяет перенаправление при попытке отмены без авторизации.
+        <Function test_manager_sees_rehearsals_of_all_users>
+          Проверяет список и отметку менеджера в навигации.
+        <Function test_regular_user_has_no_manager_mark>
+          Проверяет отсутствие отметки менеджера у обычного пользователя.
+  <Package users>
+    <Package tests>
+      <Module test_forms.py>
+        Тесты форм приложения users: регистрация и профиль.
+        <Function test_registration_form_saves_user_with_hashed_password>
+          Проверяет регистрацию с корректными данными.
+        <Function test_registration_form_rejects_existing_username>
+          Проверяет отказ при занятом имени пользователя.
+        <Function test_registration_form_rejects_password_mismatch>
+          Проверяет отказ при несовпадении паролей.
+        <Function test_registration_form_rejects_short_password>
+          Проверяет работу валидаторов пароля Django.
+        <Function test_registration_form_rejects_invalid_email>
+          Проверяет отказ при некорректном адресе почты.
+        <Function test_registration_form_requires_name>
+          Проверяет обязательность имени для отображения.
+        <Function test_profile_form_updates_name_and_email>
+          Проверяет редактирование имени и почты.
+        <Function test_profile_form_rejects_invalid_email>
+          Проверяет отклонение некорректного адреса почты.
+        <Function test_profile_form_requires_name>
+          Проверяет обязательность имени для отображения.
+      <Module test_models.py>
+        Тесты модели пользователя: создание, пароль, права доступа.
+        <Function test_create_user_hashes_password>
+          Проверяет создание пользователя и хэширование пароля.
+        <Function test_create_superuser_flags>
+          Проверяет признаки суперпользователя.
+        <Function test_str_returns_name_or_username[\u0410\u043d\u0430\u0441\u0442\u0430\u0441\u0438\u044f-\u0410\u043d\u0430\u0441\u0442\u0430\u0441\u0438\u044f]>
+          Проверяет строковое представление пользователя.
+        <Function test_str_returns_name_or_username[-kurt]>
+          Проверяет строковое представление пользователя.
+        <Function test_group_grants_permission_to_manager>
+          Проверяет получение права через группу.
+        <Function test_regular_user_has_no_manager_permission>
+          Проверяет отсутствие права у обычного пользователя.
+        <Function test_group_permissions_stop_after_leaving_group>
+          Проверяет, что после выхода из группы право не действует.
+        <Function test_individual_permission_add_and_remove>
+          Проверяет назначение и удаление индивидуального права.
+      <Module test_views.py>
+        Тесты представлений users: вход, регистрация, профиль и пароли.
+        <Function test_login_page_opens>
+          Проверяет открытие страницы входа.
+        <Function test_login_page_keeps_site_name_in_footer>
+          Проверяет название сайта в подвале страницы входа.
+        <Function test_login_with_correct_credentials>
+          Проверяет вход с верными учётными данными.
+        <Function test_login_with_wrong_password>
+          Проверяет отказ при неверном пароле.
+        <Function test_login_with_next_parameter_returns_to_page>
+          Проверяет возврат на страницу, открытую до входа.
+        <Function test_logout_requires_post>
+          Проверяет, что выход выполняется только методом POST.
+        <Function test_logout_ends_session>
+          Проверяет завершение сеанса после выхода.
+        <Function test_navigation_shows_login_link_for_anonymous>
+          Проверяет ссылку «Войти» для неавторизованного.
+        <Function test_navigation_shows_user_name_and_logout>
+          Проверяет имя пользователя и кнопку выхода в навигации.
+        <Function test_register_page_opens>
+          Проверяет открытие страницы регистрации.
+        <Function test_register_creates_user>
+          Проверяет регистрацию нового пользователя.
+        <Function test_register_with_existing_username_shows_error>
+          Проверяет отказ регистрации с занятым именем.
+        <Function test_register_with_invalid_data_creates_nothing>
+          Проверяет отказ регистрации с некорректными данными.
+        <Function test_register_done_page_opens>
+          Проверяет страницу успешной регистрации.
+        <Function test_profile_shows_own_data>
+          Проверяет вывод логина, имени и почты владельца.
+        <Function test_profile_update_changes_name_and_email>
+          Проверяет сохранение имени и почты, логин не меняется.
+        <Function test_profile_update_with_invalid_email_keeps_data>
+          Проверяет отказ сохранения некорректной почты.
+        <Function test_profile_of_another_user_is_not_exposed>
+          Проверяет, что профиль показывает данные текущего пользователя.
+        <Function test_password_change_page_opens>
+          Проверяет открытие формы смены пароля.
+        <Function test_password_change_with_wrong_old_password>
+          Проверяет отказ при неверном текущем пароле.
+        <Function test_password_change_success>
+          Проверяет смену пароля и сохранение сеанса.
+        <Function test_password_change_done_page_opens>
+          Проверяет страницу подтверждения смены пароля.
+        <Function test_password_reset_page_opens>
+          Проверяет открытие формы восстановления пароля.
+        <Function test_password_reset_sends_email>
+          Проверяет отправку письма со ссылкой для сброса пароля.
+        <Function test_password_reset_unknown_email_sends_nothing>
+          Проверяет отсутствие письма для незарегистрированной почты.
+        <Function test_password_reset_done_page_opens>
+          Проверяет страницу подтверждения отправки письма.
+        <Function test_password_reset_confirm_sets_new_password>
+          Проверяет установку нового пароля по ссылке.
+        <Function test_password_reset_with_invalid_token_shows_error>
+          Проверяет сообщение о недействительной ссылке.
+        <Function test_password_reset_complete_page_opens>
+          Проверяет страницу завершения восстановления пароля.
+  <Package bands>
+    <Package tests>
+      <Module test_urls.py>
+        Тесты маршрутов приложения bands.
+        <Function test_bands_list_url>
+          Проверяет URL списка групп.
+        <Function test_bands_available_url>
+          Проверяет URL поиска свободных групп.
+  <Package homepage>
+    <Package tests>
+      <Module test_urls.py>
+        Тесты маршрутов приложения homepage.
+        <Function test_homepage_url>
+          Проверяет URL главной страницы.
+  <Package rehearsals>
+    <Package tests>
+      <Module test_urls.py>
+        Тесты маршрутов приложения rehearsals.
+        <Function test_rehearsals_list_url>
+          Проверяет URL списка репетиций.
+        <Function test_rehearsal_detail_url>
+          Проверяет URL карточки репетиции.
+        <Function test_rehearsal_create_url>
+          Проверяет URL создания репетиции.
+        <Function test_rehearsal_update_url>
+          Проверяет URL редактирования репетиции.
+        <Function test_rehearsal_cancel_url>
+          Проверяет URL отмены репетиции.
+        <Function test_statistics_url>
+          Проверяет URL статистики.
+  <Dir tests>
+    <Module test_bands.py>
+      <Function test_band_creation>
+      <Function test_band_str>
+      <Function test_band_is_suitable_for>
+      <Function test_band_validate_capacity>
+      <Function test_band_from_data_to_dict>
+      <Function test_add_band>
+      <Function test_find_band>
+      <Function test_check_band_capacity>
+      <Function test_check_band_capacity_with_members>
+      <Function test_sort_bands>
+      <Function test_evaluate_candidate>
+      <Function test_evaluate_candidate_wrong_instrument>
+      <Function test_filter_bands_by_active>
+      <Function test_iter_active_bands>
+      <Function test_get_bands_stats>
+      <Function test_get_bands_stats_empty>
+      <Function test_get_band_status>
+    <Module test_members.py>
+      <Function test_member_creation>
+      <Function test_member_str>
+      <Function test_member_from_data_to_dict>
+      <Function test_add_member>
+      <Function test_find_and_filter_member>
+      <Function test_sort_members>
+      <Function test_remove_member>
+      <Function test_evaluate_candidate>
+      <Function test_add_band_helper_kept>
+    <Module test_rehearsals.py>
+      <Function test_rehearsal_creation>
+      <Function test_rehearsal_str_and_cancel>
+      <Function test_calculate_rehearsal_cost>
+      <Function test_calculate_rehearsal_cost_with_discount>
+      <Function test_check_room_suitability>
+      <Function test_is_band_available>
+      <Function test_duplicate_rehearsal_forbidden>
+      <Function test_cancelled_does_not_block>
+      <Function test_cancel_rehearsal>
+      <Function test_cancel_rehearsal_not_found>
+      <Function test_rehearsal_from_data_to_dict>
+    <Module test_room.py>
+      <Function test_room_creation>
+      <Function test_room_is_suitable_for>
+      <Function test_room_validate_capacity>
+      <Function test_room_str>
+    <Module test_storage.py>
+      <Function test_load_missing_file_returns_empty>
+      <Function test_load_invalid_json_returns_empty>
+      <Function test_save_load_bands_roundtrip>
+      <Function test_save_load_rehearsals_roundtrip>
+      <Function test_save_load_members_link>
+      <Function test_load_rehearsal_skips_missing_band>
+  <Package users>
+    <Package tests>
+      <Module test_forms.py>
+        Тесты форм приложения users: регистрация и профиль.
+        <Function test_registration_form_field_order>
+          Проверяет порядок полей формы регистрации.
+        <Function test_login_form_has_russian_labels>
+          Проверяет подписи полей формы входа.
+        <Function test_profile_form_has_no_username_field>
+          Проверяет, что логин нельзя изменить через профиль.
+      <Module test_models.py>
+        Тесты модели пользователя: создание, пароль, права доступа.
+        <Function test_custom_user_model_is_active>
+          Проверяет, что Django использует модель users.User.
+        <Function test_required_fields_for_createsuperuser>
+          Проверяет состав обязательных полей модели.
+      <Module test_urls.py>
+        Тесты маршрутов приложения users.
+        <Function test_login_url>
+          Проверяет URL страницы входа.
+        <Function test_logout_url>
+          Проверяет URL выхода из системы.
+        <Function test_register_url>
+          Проверяет URL регистрации.
+        <Function test_register_done_url>
+          Проверяет URL страницы успешной регистрации.
+        <Function test_profile_url>
+          Проверяет URL профиля пользователя.
+        <Function test_password_change_url>
+          Проверяет URL смены пароля.
+        <Function test_password_reset_url>
+          Проверяет URL запроса восстановления пароля.
+        <Function test_password_reset_confirm_url>
+          Проверяет URL установки нового пароля.
+      <Module test_views.py>
+        Тесты представлений users: вход, регистрация, профиль и пароли.
+        <Function test_profile_requires_login>
+          Проверяет перенаправление на вход для анонимного пользователя.
+        <Function test_password_change_requires_login>
+          Проверяет перенаправление на вход без авторизации.
+
+========================= 221 tests collected in 0.09s =========================
