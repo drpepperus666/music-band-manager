@@ -17,6 +17,12 @@ from docx import Document
 def squeeze(text):
     return re.sub(r"\s+", "", text)
 
+def has_contents_heading(page):
+    return any(
+        squeeze(line).upper() == "СОДЕРЖАНИЕ"
+        for line in page.splitlines()
+    )
+
 
 def main(docx_path):
     docx_path = Path(docx_path).resolve()
@@ -46,7 +52,7 @@ def main(docx_path):
 
     start = 0
     for index, page in enumerate(pages):
-        if "СОДЕРЖАНИЕ" in squeeze(page).upper():
+        if has_contents_heading(page):
             start = index + 1
     result = {}
     for style, title in headings:

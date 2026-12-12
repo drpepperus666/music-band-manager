@@ -25,7 +25,7 @@ def make_report(number, topic):
     """Создаёт отчёт с титульным листом по шаблону курса."""
     return Report(
         TitleConfig(
-            work_type="Практическое занятие",
+            work_type="Практическая работа",
             work_number=f"№ {number}",
             topic=topic,
             discipline=(
@@ -43,11 +43,12 @@ def make_report(number, topic):
 
 
 def figure(report, name, caption):
-    """Вставляет рисунок, если файл есть, иначе пишет TODO."""
-    if (FIG_DIR / name).exists():
-        return report.figure(name, caption)
-    report.text("TODO: приложить рисунок " + name + ", " + caption + ".")
-    return None
+    """Вставляет обязательный файл рисунка; отсутствие останавливает сборку."""
+    path = FIG_DIR / name
+    if not path.is_file():
+        raise FileNotFoundError(f"Не найден файл рисунка: {path}")
+    width = 14 if name.endswith(".png") else 13
+    return report.figure(name, caption, width_cm=width)
 
 
 def content(report, number, entries):
