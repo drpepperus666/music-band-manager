@@ -1,0 +1,28 @@
+
+$ python manage.py check
+System check identified no issues (0 silenced).
+
+$ python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ python manage.py test
+Creating test database for alias 'default'...
+...................................................
+----------------------------------------------------------------------
+Ran 51 tests in 12.822s
+
+OK
+Destroying test database for alias 'default'...
+Found 51 test(s).
+System check identified no issues (0 silenced).
+
+$ pytest -v | tail -n 4
+tests/test_storage.py::test_save_load_members_link PASSED                [ 97%]
+tests/test_storage.py::test_load_rehearsal_skips_missing_band PASSED     [100%]
+
+============================== 47 passed in 0.14s ==============================
+
+$ flake8 .
+
+$ echo $?
+0

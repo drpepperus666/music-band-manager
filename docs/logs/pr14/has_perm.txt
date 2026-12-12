@@ -1,0 +1,25 @@
+$ python manage.py shell
+9 objects imported automatically (use -v 2 for details).
+
+Python 3.13.7 (main, Aug 14 2025, 11:12:11) [Clang 17.0.0 (clang-1700.0.13.3)] on darwin
+Type "help", "copyright", "credits" or "license" for more information.
+(InteractiveConsole)
+>>> from django.contrib.auth import get_user_model
+>>> from django.contrib.auth.models import Permission
+>>> User = get_user_model()
+>>> user = User.objects.get(username="musician")
+>>> user.has_perm("rehearsals.cancel_rehearsal")
+False
+>>> perm = Permission.objects.get(codename="cancel_rehearsal", content_type__app_label="rehearsals")
+>>> user.user_permissions.add(perm)
+>>> User.objects.get(pk=user.pk).has_perm("rehearsals.cancel_rehearsal")
+True
+>>> user.has_perm("rehearsals.cancel_rehearsal")
+False
+>>> user.user_permissions.remove(perm)
+>>> User.objects.get(pk=user.pk).has_perm("rehearsals.cancel_rehearsal")
+False
+>>> user.user_permissions.count()
+0
+>>> exit()
+now exiting InteractiveConsole...

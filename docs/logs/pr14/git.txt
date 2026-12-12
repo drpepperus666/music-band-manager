@@ -1,0 +1,33 @@
+
+$ git status --short | cut -c1-2 | sort | uniq -c
+  48 ??
+
+$ git log --format='%h %an %s' -7
+785a58c drpepperus666 PR13: отчет по ГОСТ (docx, рисунки, логи проверок)
+755422c drpepperus666 PR14: редактирование репетиции доступно только владельцу
+861bc88 drpepperus666 PR15: тесты приложения users, README
+39e7b77 drpepperus666 PR15: тесты моделей, менеджеров, форм, маршрутов и представлений
+4ff1eda drpepperus666 PR15: настройка pytest и pytest-django, общие фикстуры в conftest.py
+14f95d3 drpepperus666 PR14: пользователи, авторизация и разграничение доступа
+9ff5fd8 drpepperus666 PR13: отчет по структуре 7.4
+
+$ git show --stat --format='%h %an %s' 14f95d3 | tail -n 12
+ users/__init__.py                                  |   0
+ users/admin.py                                     |  77 +++++++
+ users/apps.py                                      |  11 +
+ users/context_processors.py                        |   9 +
+ users/forms.py                                     | 103 +++++++++
+ users/migrations/0001_initial.py                   | 137 ++++++++++++
+ users/migrations/__init__.py                       |   0
+ users/models.py                                    |  26 +++
+ users/tests.py                                     | 241 +++++++++++++++++++++
+ users/urls.py                                      | 106 +++++++++
+ users/views.py                                     |  53 +++++
+ 50 files changed, 1565 insertions(+), 309 deletions(-)
+
+$ git show --stat --format='%h %an %s' 755422c | tail -n 5
+
+ README.md                      | 8 +++++---
+ rehearsals/tests/test_views.py | 9 +++++++++
+ rehearsals/views.py            | 6 ++++--
+ 3 files changed, 18 insertions(+), 5 deletions(-)

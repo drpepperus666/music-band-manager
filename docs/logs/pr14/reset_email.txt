@@ -1,0 +1,30 @@
+$ ls sent_emails
+20261212-001051-4492630336.log
+20261212-001417-4493471376.log
+
+$ cat sent_emails/20261212-001417-4493471376.log
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+Subject: 
+ =?utf-8?b?0JLQvtGB0YHRgtCw0L3QvtCy0LvQtdC90LjQtSDQv9Cw0YDQvtC70Y8g0LIgQmFu?=
+ =?utf-8?b?ZGx5?=
+From: bandly@example.com
+To: kurt@example.com
+Date: Fri, 11 Dec 2026 21:14:17 -0000
+Message-ID: 
+ <179702365715.52823.7334675762227095832@1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa>
+
+
+Здравствуйте, Курт Музыкант!
+
+Вы получили это письмо, потому что для учётной записи musician
+в Bandly запрошено восстановление пароля.
+
+Перейдите по ссылке, чтобы установить новый пароль:
+http://127.0.0.1:8000/users/password-reset/[идентификатор и токен скрыты]/
+
+Если вы не запрашивали восстановление пароля, просто удалите это письмо.
+
+С уважением,
+команда Bandly
