@@ -84,6 +84,15 @@ class CustomUserCreationForm(UserCreationForm):
         self.fields["password1"].widget.attrs["class"] = "form-control"
         self.fields["password2"].widget.attrs["class"] = "form-control"
 
+    def clean_email(self):
+        email = self.cleaned_data["email"]
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "Пользователь с таким адресом электронной почты "
+                "уже зарегистрирован."
+            )
+        return email
+
 
 class UserProfileForm(forms.ModelForm):
     """Форма редактирования данных профиля."""

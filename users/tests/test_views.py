@@ -156,6 +156,24 @@ def test_register_with_existing_username_shows_error(
     assert User.objects.count() == 1
 
 
+def test_register_with_existing_email_shows_error(
+    client,
+    user,
+    test_password,
+):
+    """Проверяет сообщение об уже зарегистрированном адресе."""
+    data = registration_data(test_password, email=user.email)
+    response = client.post(REGISTER_URL, data)
+    assert response.status_code == 200
+    assert "email" in response.context["form"].errors
+    assert (
+        "Пользователь с таким адресом электронной почты уже зарегистрирован."
+        in response.content.decode()
+    )
+    assert User.objects.count() == 1
+    assert not User.objects.filter(username="new_user").exists()
+
+
 def test_register_with_invalid_data_creates_nothing(client, db):
     """Проверяет отказ регистрации с некорректными данными."""
     data = {

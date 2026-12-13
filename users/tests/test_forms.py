@@ -1,5 +1,7 @@
 """Тесты форм приложения users: регистрация и профиль."""
 
+import pytest
+
 from users.forms import CustomUserCreationForm, LoginForm, UserProfileForm
 from users.models import User
 
@@ -18,17 +20,18 @@ def registration_data(test_password, **overrides):
 
 
 def test_registration_form_saves_user_with_hashed_password(
-    db,
+    user,
     test_password,
 ):
     """Проверяет регистрацию с корректными данными."""
     form = CustomUserCreationForm(registration_data(test_password))
     assert form.is_valid(), form.errors
-    user = form.save()
+    created_user = form.save()
     assert User.objects.filter(username="new_user").exists()
-    assert user.check_password(test_password) is True
-    assert user.name == "Новый пользователь"
-    assert user.email == "new_user@example.com"
+    assert User.objects.count() == 2
+    assert created_user.check_password(test_password) is True
+    assert created_user.name == "Новый пользователь"
+    assert created_user.email == "new_user@example.com"
 
 
 def test_registration_form_rejects_existing_username(user, test_password):
@@ -38,6 +41,24 @@ def test_registration_form_rejects_existing_username(user, test_password):
     )
     assert not form.is_valid()
     assert "username" in form.errors
+
+
+@pytest.mark.parametrize(
+    "email",
+    ["test_user@example.com", "TEST_USER@example.com"],
+)
+def test_registration_form_rejects_existing_email(
+    user,
+    test_password,
+    email,
+):
+    """Проверяет отказ при уже зарегистрированном адресе почты."""
+    form = CustomUserCreationForm(
+        registration_data(test_password, email=email),
+    )
+    assert not form.is_valid()
+    assert "email" in form.errors
+    assert User.objects.count() == 1
 
 
 def test_registration_form_rejects_password_mismatch(db, test_password):
